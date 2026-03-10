@@ -443,7 +443,8 @@
                         </div>
                         <div t-if="state.aiResponse and !state.aiLoading"
                              class="bc-ai-response"
-                             t-out="state.aiResponse"/>
+                             style="white-space:pre-line;"
+                             t-esc="state.aiResponse"/>
                     </div>
 
                     <div class="bc-section">

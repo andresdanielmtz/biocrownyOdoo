@@ -7,7 +7,7 @@ from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
-GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro-preview-05-06:generateContent"
+GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent"
 
 
 class AIAssistant(models.Model):
@@ -96,31 +96,18 @@ class AIAssistant(models.Model):
         )
         formula_names = ', '.join(recent_formulas.mapped('name')) if recent_formulas else 'None yet'
 
-        context = f"""You are an AI assistant for BioCrowny, a detergent and cleaning formula 
-manufacturing company. You help with production planning, quality analysis, formula optimization,
-shipment logistics, cost analysis, and safety compliance.
+        context = f"""You are BioCrowny's AI manufacturing assistant. This is a DEMO environment.
 
-Current Company Data Summary:
-- Total Product Formulas: {formula_count}
-- Active Formulas in Production: {len(recent_formulas)} ({formula_names})
-- Total Production Batches: {batch_count}
-- Currently In Production: {active_batches}
-- Total Shipments: {shipment_count}
-- Pending/In-Transit Shipments: {pending_shipments}
-- Low Stock / Out of Stock Materials: {low_stock_materials}
-- QC Failures: {qc_failures}
+Current data: {formula_count} formulas ({len(recent_formulas)} active: {formula_names}), \
+{batch_count} batches ({active_batches} in progress), {shipment_count} shipments \
+({pending_shipments} pending), {low_stock_materials} low-stock materials, {qc_failures} QC failures.
 
-You are knowledgeable about:
-- Detergent chemistry (surfactants, builders, enzymes, fragrances)
-- Manufacturing processes for liquid/powder/pod detergents
-- Quality control for cleaning products (pH, viscosity, concentration tests)
-- Supply chain and logistics for chemical products
-- Safety regulations (GHS, SDS requirements)
-- Cost optimization in chemical manufacturing
-- Environmental regulations for cleaning products
-
-Always provide specific, actionable advice. Use data from the company context when relevant.
-Format your responses with clear headers and bullet points for readability."""
+RULES:
+- Keep answers SHORT (3-5 bullet points max). This is a demo, not a full consultation.
+- Reply in PLAIN TEXT only. No HTML tags, no markdown formatting, no special syntax.
+- Just write normal sentences and use line breaks to separate points.
+- Be friendly, concise, and reference the company data above when relevant.
+- End with one brief follow-up question."""
 
         return context
 
@@ -216,8 +203,8 @@ Format your responses with clear headers and bullet points for readability."""
                 usage = result.get('usageMetadata', {})
                 tokens = usage.get('totalTokenCount', 0)
 
-                # Convert markdown-like text to basic HTML
-                html_response = self._markdown_to_html(response_text)
+                # Store plain text as-is, wrapped to preserve line breaks
+                html_response = f'<div style="white-space: pre-line;">{response_text}</div>'
 
                 self.write({
                     'response': html_response,
@@ -283,83 +270,33 @@ Format your responses with clear headers and bullet points for readability."""
 
     @staticmethod
     def _markdown_to_html(text):
-        """Convert basic markdown formatting to HTML."""
+        """Clean up AI response into safe HTML."""
         import re
-        
-        # Escape HTML entities
+
+        # If the response already looks like HTML, return as-is
+        if '<p>' in text or '<ul>' in text or '<h' in text:
+            return text.strip()
+
+        # Fallback: minimal markdown-to-html for any non-HTML responses
         text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-        
-        lines = text.split('\n')
-        html_lines = []
-        in_list = False
-        in_code_block = False
+        text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
+        text = re.sub(r'\*(.+?)\*', r'<em>\1</em>', text)
+        text = re.sub(r'`(.+?)`', r'<code>\1</code>', text)
 
-        for line in lines:
-            stripped = line.strip()
-            
-            # Code blocks
-            if stripped.startswith('```'):
-                if in_code_block:
-                    html_lines.append('</pre>')
-                    in_code_block = False
-                else:
-                    html_lines.append('<pre style="background:#f5f5f5;padding:10px;border-radius:4px;overflow-x:auto;">')
-                    in_code_block = True
+        paragraphs = text.strip().split('\n\n')
+        html_parts = []
+        for para in paragraphs:
+            para = para.strip()
+            if not para:
                 continue
-            
-            if in_code_block:
-                html_lines.append(line)
-                continue
-
-            # Headers
-            if stripped.startswith('### '):
-                html_lines.append(f'<h4>{stripped[4:]}</h4>')
-                continue
-            elif stripped.startswith('## '):
-                html_lines.append(f'<h3>{stripped[3:]}</h3>')
-                continue
-            elif stripped.startswith('# '):
-                html_lines.append(f'<h2>{stripped[2:]}</h2>')
-                continue
-
-            # Bold
-            line = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', line)
-            # Italic
-            line = re.sub(r'\*(.+?)\*', r'<em>\1</em>', line)
-            # Inline code
-            line = re.sub(r'`(.+?)`', r'<code>\1</code>', line)
-
-            # Bullet lists
-            if stripped.startswith('- ') or stripped.startswith('* '):
-                if not in_list:
-                    html_lines.append('<ul>')
-                    in_list = True
-                html_lines.append(f'<li>{stripped[2:]}</li>')
-                continue
-            elif stripped.startswith(tuple(f'{i}. ' for i in range(1, 10))):
-                if not in_list:
-                    html_lines.append('<ol>')
-                    in_list = True
-                content = re.sub(r'^\d+\.\s', '', stripped)
-                html_lines.append(f'<li>{content}</li>')
-                continue
+            lines = para.split('\n')
+            if all(l.strip().startswith('- ') for l in lines if l.strip()):
+                items = ''.join(f'<li>{l.strip()[2:]}</li>' for l in lines if l.strip())
+                html_parts.append(f'<ul>{items}</ul>')
             else:
-                if in_list:
-                    html_lines.append('</ul>' if html_lines[-2].startswith('<li>') else '</ol>')
-                    in_list = False
+                html_parts.append(f'<p>{para}</p>')
 
-            # Empty lines = paragraphs
-            if stripped == '':
-                html_lines.append('<br/>')
-            else:
-                html_lines.append(f'<p>{line}</p>')
-
-        if in_list:
-            html_lines.append('</ul>')
-        if in_code_block:
-            html_lines.append('</pre>')
-
-        return '\n'.join(html_lines)
+        return '\n'.join(html_parts)
 
 
 class AIAssistantConfig(models.TransientModel):

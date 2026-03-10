@@ -23,6 +23,6 @@ class DashboardController(http.Controller):
         return {
             'id': ai_record.id,
             'state': ai_record.state,
-            'response': ai_record.response,
+            'response': ai_record.raw_response or '',
             'error': ai_record.error_message,
         }
