@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Product Formula Sequence -->
+        <record id="seq_product_formula" model="ir.sequence">
+            <field name="name">Product Formula</field>
+            <field name="code">biocrowny.product.formula</field>
+            <field name="prefix">FRM-</field>
+            <field name="padding">4</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <!-- Raw Material Sequence -->
+        <record id="seq_raw_material" model="ir.sequence">
+            <field name="name">Raw Material</field>
+            <field name="code">biocrowny.raw.material</field>
+            <field name="prefix">MAT-</field>
+            <field name="padding">4</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <!-- Production Batch Sequence -->
+        <record id="seq_production_batch" model="ir.sequence">
+            <field name="name">Production Batch</field>
+            <field name="code">biocrowny.production.batch</field>
+            <field name="prefix">BATCH-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <!-- Shipment Sequence -->
+        <record id="seq_shipment" model="ir.sequence">
+            <field name="name">Shipment</field>
+            <field name="code">biocrowny.shipment</field>
+            <field name="prefix">SHIP-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <!-- Quality Control Sequence -->
+        <record id="seq_quality_control" model="ir.sequence">
+            <field name="name">Quality Control</field>
+            <field name="code">biocrowny.quality.control</field>
+            <field name="prefix">QC-</field>
+            <field name="padding">4</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <!-- Customer Sequence -->
+        <record id="seq_customer" model="ir.sequence">
+            <field name="name">Customer</field>
+            <field name="code">biocrowny.customer</field>
+            <field name="prefix">CUST-</field>
+            <field name="padding">4</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <!-- Supplier Sequence -->
+        <record id="seq_supplier" model="ir.sequence">
+            <field name="name">Supplier</field>
+            <field name="code">biocrowny.supplier</field>
+            <field name="prefix">SUPP-</field>
+            <field name="padding">4</field>
+            <field name="number_increment">1</field>
+        </record>
+    </data>
+</odoo>

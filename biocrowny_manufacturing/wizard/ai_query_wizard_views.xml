@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- AI Query Wizard Form -->
+    <record id="view_ai_query_wizard_form" model="ir.ui.view">
+        <field name="name">biocrowny.ai.query.wizard.form</field>
+        <field name="model">biocrowny.ai.query.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Ask AI Assistant">
+                <div class="alert alert-info" role="alert">
+                    <i class="fa fa-magic"/> Powered by <strong>Google Gemini Pro 2.5</strong>
+                    — Ask anything about your manufacturing operations!
+                </div>
+                <group>
+                    <field name="name"/>
+                    <field name="context_type"/>
+                </group>
+                <label for="query"/>
+                <field name="query"
+                       placeholder="e.g., What's the optimal pH range for our liquid detergent formulas?&#10;&#10;How can we reduce production costs for our floor cleaner?&#10;&#10;Analyze our shipment delivery times and suggest improvements."
+                       nolabel="1"/>
+                <footer>
+                    <button name="action_ask_ai" string="Ask Gemini AI"
+                            type="object" class="btn-primary"
+                            icon="fa-magic"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Action -->
+    <record id="action_ai_query_wizard" model="ir.actions.act_window">
+        <field name="name">Ask AI Assistant</field>
+        <field name="res_model">biocrowny.ai.query.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

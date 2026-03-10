@@ -1,0 +1,489 @@
+/* BioCrowny Manufacturing Dashboard Styles */
+
+.bc-dashboard {
+    padding: 20px;
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+.bc-dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.bc-dashboard-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.bc-dashboard-header h1 i {
+    color: #27ae60;
+    margin-right: 10px;
+}
+
+.bc-refresh-btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.bc-refresh-btn:hover {
+    background: #2980b9;
+}
+
+/* Tab Navigation */
+.bc-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: white;
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.bc-tab {
+    padding: 10px 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #7f8c8d;
+    transition: all 0.2s;
+}
+
+.bc-tab:hover {
+    background: #ecf0f1;
+    color: #2c3e50;
+}
+
+.bc-tab.active {
+    background: #27ae60;
+    color: white;
+}
+
+/* KPI Cards */
+.bc-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.bc-kpi-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    border-left: 4px solid transparent;
+}
+
+.bc-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.bc-kpi-card.green {
+    border-left-color: #27ae60;
+}
+
+.bc-kpi-card.blue {
+    border-left-color: #3498db;
+}
+
+.bc-kpi-card.orange {
+    border-left-color: #f39c12;
+}
+
+.bc-kpi-card.red {
+    border-left-color: #e74c3c;
+}
+
+.bc-kpi-card.purple {
+    border-left-color: #9b59b6;
+}
+
+.bc-kpi-card.teal {
+    border-left-color: #1abc9c;
+}
+
+.bc-kpi-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.bc-kpi-card.green .bc-kpi-icon {
+    color: #27ae60;
+}
+
+.bc-kpi-card.blue .bc-kpi-icon {
+    color: #3498db;
+}
+
+.bc-kpi-card.orange .bc-kpi-icon {
+    color: #f39c12;
+}
+
+.bc-kpi-card.red .bc-kpi-icon {
+    color: #e74c3c;
+}
+
+.bc-kpi-card.purple .bc-kpi-icon {
+    color: #9b59b6;
+}
+
+.bc-kpi-card.teal .bc-kpi-icon {
+    color: #1abc9c;
+}
+
+.bc-kpi-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #2c3e50;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.bc-kpi-label {
+    font-size: 13px;
+    color: #95a5a6;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.bc-kpi-sub {
+    font-size: 12px;
+    color: #bdc3c7;
+    margin-top: 4px;
+}
+
+/* Data Tables */
+.bc-section {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.bc-section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.bc-section-title i {
+    margin-right: 8px;
+    color: #27ae60;
+}
+
+.bc-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bc-table th {
+    background: #f8f9fa;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #ecf0f1;
+}
+
+.bc-table td {
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #2c3e50;
+    border-bottom: 1px solid #f1f3f5;
+}
+
+.bc-table tr:hover td {
+    background: #f8f9fa;
+}
+
+.bc-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.bc-badge.green {
+    background: #d5f5e3;
+    color: #27ae60;
+}
+
+.bc-badge.blue {
+    background: #d6eaf8;
+    color: #2980b9;
+}
+
+.bc-badge.orange {
+    background: #fdebd0;
+    color: #e67e22;
+}
+
+.bc-badge.red {
+    background: #fadbd8;
+    color: #e74c3c;
+}
+
+.bc-badge.gray {
+    background: #eaecee;
+    color: #7f8c8d;
+}
+
+/* Chart-like bars */
+.bc-bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bc-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bc-bar-label {
+    width: 120px;
+    font-size: 13px;
+    color: #7f8c8d;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.bc-bar-track {
+    flex: 1;
+    height: 24px;
+    background: #ecf0f1;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.bc-bar-fill {
+    height: 100%;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    min-width: 30px;
+    transition: width 0.6s ease;
+}
+
+.bc-bar-fill.green {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+}
+
+.bc-bar-fill.blue {
+    background: linear-gradient(135deg, #2980b9, #3498db);
+}
+
+.bc-bar-fill.orange {
+    background: linear-gradient(135deg, #e67e22, #f39c12);
+}
+
+.bc-bar-fill.purple {
+    background: linear-gradient(135deg, #8e44ad, #9b59b6);
+}
+
+.bc-bar-fill.teal {
+    background: linear-gradient(135deg, #16a085, #1abc9c);
+}
+
+.bc-bar-fill.red {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+}
+
+.bc-bar-count {
+    width: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+/* AI Widget */
+.bc-ai-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    color: white;
+}
+
+.bc-ai-section .bc-section-title {
+    color: white;
+    border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+.bc-ai-section .bc-section-title i {
+    color: #ffd700;
+}
+
+.bc-ai-input-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.bc-ai-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.bc-ai-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.bc-ai-input:focus {
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.bc-ai-btn {
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.bc-ai-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.bc-ai-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.bc-ai-response {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 8px;
+    padding: 16px;
+    color: #2c3e50;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.bc-ai-loading {
+    text-align: center;
+    padding: 20px;
+    font-size: 16px;
+}
+
+.bc-ai-loading i {
+    animation: spin 1s linear infinite;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Grid layouts */
+.bc-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.bc-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+}
+
+/* Loading skeleton */
+.bc-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+    font-size: 18px;
+    color: #95a5a6;
+}
+
+.bc-loading i {
+    font-size: 40px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 12px;
+}
+
+/* Progress circle */
+.bc-progress-ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bc-progress-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .bc-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bc-row,
+    .bc-row-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .bc-tabs {
+        flex-wrap: wrap;
+    }
+
+    .bc-ai-input-row {
+        flex-direction: column;
+    }
+}

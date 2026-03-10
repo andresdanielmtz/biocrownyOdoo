@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ RAW MATERIAL VIEWS ============ -->
+
+    <!-- Tree View -->
+    <record id="view_raw_material_tree" model="ir.ui.view">
+        <field name="name">biocrowny.raw.material.tree</field>
+        <field name="model">biocrowny.raw.material</field>
+        <field name="arch" type="xml">
+            <list string="Raw Materials"
+                  decoration-danger="stock_status == 'out_of_stock'"
+                  decoration-warning="stock_status == 'low_stock'">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="material_type"/>
+                <field name="supplier_id"/>
+                <field name="unit_price"/>
+                <field name="stock_quantity"/>
+                <field name="minimum_stock"/>
+                <field name="stock_status" widget="badge"
+                       decoration-success="stock_status == 'in_stock'"
+                       decoration-warning="stock_status == 'low_stock'"
+                       decoration-danger="stock_status == 'out_of_stock'"/>
+                <field name="uom"/>
+                <field name="hazardous"/>
+                <field name="created_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_raw_material_form" model="ir.ui.view">
+        <field name="name">biocrowny.raw.material.form</field>
+        <field name="model">biocrowny.raw.material</field>
+        <field name="arch" type="xml">
+            <form string="Raw Material">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="reference" readonly="1"/></h1>
+                        <h2><field name="name" placeholder="Material Name"/></h2>
+                    </div>
+                    <group>
+                        <group string="Classification">
+                            <field name="material_type"/>
+                            <field name="cas_number"/>
+                            <field name="chemical_formula"/>
+                            <field name="supplier_id"/>
+                        </group>
+                        <group string="Stock &amp; Pricing">
+                            <field name="unit_price"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                            <field name="uom"/>
+                            <field name="stock_quantity"/>
+                            <field name="minimum_stock"/>
+                            <field name="stock_status" widget="badge"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Safety">
+                            <field name="hazardous"/>
+                            <field name="hazard_class"/>
+                            <field name="storage_requirements"/>
+                        </group>
+                        <group string="Purchase Info">
+                            <field name="last_purchase_date"/>
+                            <field name="last_purchase_price"/>
+                            <field name="created_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Used in Formulas" name="formulas">
+                            <field name="formula_line_ids" readonly="1">
+                                <list>
+                                    <field name="formula_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom"/>
+                                    <field name="percentage"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_raw_material_search" model="ir.ui.view">
+        <field name="name">biocrowny.raw.material.search</field>
+        <field name="model">biocrowny.raw.material</field>
+        <field name="arch" type="xml">
+            <search string="Search Materials">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="material_type"/>
+                <field name="supplier_id"/>
+                <filter string="Low Stock" name="filter_low_stock"
+                        domain="[('stock_status', '=', 'low_stock')]"/>
+                <filter string="Out of Stock" name="filter_out_of_stock"
+                        domain="[('stock_status', '=', 'out_of_stock')]"/>
+                <filter string="Hazardous" name="filter_hazardous"
+                        domain="[('hazardous', '=', True)]"/>
+                <separator/>
+                <group>
+                    <filter string="Type" name="group_type" context="{'group_by': 'material_type'}"/>
+                    <filter string="Supplier" name="group_supplier" context="{'group_by': 'supplier_id'}"/>
+                    <filter string="Stock Status" name="group_stock" context="{'group_by': 'stock_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_raw_material_list" model="ir.actions.act_window">
+        <field name="name">Raw Materials</field>
+        <field name="res_model">biocrowny.raw.material</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_raw_material_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first raw material!
+            </p>
+            <p>
+                Track all raw materials: surfactants, builders, fragrances, and more.
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ QUALITY CONTROL VIEWS ============ -->
+
+    <!-- Tree View -->
+    <record id="view_quality_control_tree" model="ir.ui.view">
+        <field name="name">biocrowny.quality.control.tree</field>
+        <field name="model">biocrowny.quality.control</field>
+        <field name="arch" type="xml">
+            <list string="Quality Checks"
+                  decoration-success="state == 'passed'"
+                  decoration-danger="state == 'failed'"
+                  decoration-warning="state == 'recheck'">
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="formula_id"/>
+                <field name="check_type"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'passed'"
+                       decoration-danger="state == 'failed'"
+                       decoration-warning="state == 'recheck'"/>
+                <field name="overall_score" widget="progressbar"/>
+                <field name="ph_value"/>
+                <field name="ph_pass"/>
+                <field name="inspector_id"/>
+                <field name="check_date"/>
+                <field name="registered_at"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_quality_control_form" model="ir.ui.view">
+        <field name="name">biocrowny.quality.control.form</field>
+        <field name="model">biocrowny.quality.control</field>
+        <field name="arch" type="xml">
+            <form string="Quality Check">
+                <header>
+                    <button name="action_start_check" string="Start Check"
+                            type="object" class="btn-primary"
+                            invisible="state != 'pending'"/>
+                    <button name="action_pass" string="Pass"
+                            type="object" class="btn-success"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_fail" string="Fail"
+                            type="object" class="btn-danger"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_recheck" string="Request Re-Check"
+                            type="object" class="btn-warning"
+                            invisible="state not in ('in_progress', 'failed')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,in_progress,passed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Batch Info">
+                            <field name="batch_id"/>
+                            <field name="formula_id"/>
+                            <field name="check_type"/>
+                            <field name="inspector_id"/>
+                            <field name="check_date"/>
+                        </group>
+                        <group string="Score">
+                            <field name="overall_score" widget="progressbar"/>
+                            <field name="registered_at"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Test Results" name="results">
+                            <group>
+                                <group string="pH Testing">
+                                    <field name="ph_value"/>
+                                    <field name="ph_expected"/>
+                                    <field name="ph_tolerance"/>
+                                    <field name="ph_pass"/>
+                                </group>
+                                <group string="Other Measurements">
+                                    <field name="viscosity_value"/>
+                                    <field name="concentration_value"/>
+                                </group>
+                            </group>
+                            <group string="Visual Checks">
+                                <field name="appearance_ok"/>
+                                <field name="color_ok"/>
+                                <field name="fragrance_ok"/>
+                                <field name="packaging_ok"/>
+                                <field name="label_ok"/>
+                            </group>
+                        </page>
+                        <page string="Observations" name="observations">
+                            <field name="observations"
+                                   placeholder="Record your observations here..."/>
+                            <field name="corrective_action"
+                                   placeholder="Required corrective actions..." 
+                                   invisible="state not in ('failed', 'recheck')"/>
+                        </page>
+                        <page string="Report" name="report">
+                            <group>
+                                <field name="test_report" filename="test_report_filename"/>
+                                <field name="test_report_filename" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_quality_control_search" model="ir.ui.view">
+        <field name="name">biocrowny.quality.control.search</field>
+        <field name="model">biocrowny.quality.control</field>
+        <field name="arch" type="xml">
+            <search string="Search Quality Checks">
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="formula_id"/>
+                <field name="inspector_id"/>
+                <filter string="Passed" name="filter_passed"
+                        domain="[('state', '=', 'passed')]"/>
+                <filter string="Failed" name="filter_failed"
+                        domain="[('state', '=', 'failed')]"/>
+                <filter string="Pending" name="filter_pending"
+                        domain="[('state', '=', 'pending')]"/>
+                <separator/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Check Type" name="group_type" context="{'group_by': 'check_type'}"/>
+                    <filter string="Formula" name="group_formula" context="{'group_by': 'formula_id'}"/>
+                    <filter string="Inspector" name="group_inspector" context="{'group_by': 'inspector_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Graph View -->
+    <record id="view_quality_control_graph" model="ir.ui.view">
+        <field name="name">biocrowny.quality.control.graph</field>
+        <field name="model">biocrowny.quality.control</field>
+        <field name="arch" type="xml">
+            <graph string="QC Analysis" type="pie">
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_quality_control_list" model="ir.actions.act_window">
+        <field name="name">Quality Checks</field>
+        <field name="res_model">biocrowny.quality.control</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="search_view_id" ref="view_quality_control_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No quality checks yet.
+            </p>
+        </field>
+    </record>
+</odoo>

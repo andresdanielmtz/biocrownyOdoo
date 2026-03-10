@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ AI ASSISTANT VIEWS ============ -->
+
+    <!-- Tree View -->
+    <record id="view_ai_assistant_tree" model="ir.ui.view">
+        <field name="name">biocrowny.ai.assistant.tree</field>
+        <field name="model">biocrowny.ai.assistant</field>
+        <field name="arch" type="xml">
+            <list string="AI Queries"
+                  decoration-success="state == 'answered'"
+                  decoration-danger="state == 'error'"
+                  decoration-info="state == 'sent'">
+                <field name="name"/>
+                <field name="context_type"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'answered'"
+                       decoration-danger="state == 'error'"
+                       decoration-info="state == 'sent'"/>
+                <field name="user_id"/>
+                <field name="tokens_used"/>
+                <field name="response_time_ms"/>
+                <field name="created_at"/>
+                <field name="answered_at"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_ai_assistant_form" model="ir.ui.view">
+        <field name="name">biocrowny.ai.assistant.form</field>
+        <field name="model">biocrowny.ai.assistant</field>
+        <field name="arch" type="xml">
+            <form string="AI Query">
+                <header>
+                    <button name="action_send_query" string="Ask Gemini AI"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"
+                            icon="fa-magic"/>
+                    <button name="action_retry" string="Retry"
+                            type="object" class="btn-warning"
+                            invisible="state != 'error'"
+                            icon="fa-refresh"/>
+                    <button name="action_reset" string="Reset"
+                            type="object"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Query Title"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="context_type"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="created_at"/>
+                            <field name="answered_at"/>
+                            <field name="tokens_used"
+                                   invisible="state != 'answered'"/>
+                            <field name="response_time_ms"
+                                   invisible="state != 'answered'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Question" name="question">
+                            <label for="query"/>
+                            <field name="query"
+                                   placeholder="Ask anything about your manufacturing operations, formulas, quality, shipments..."
+                                   nolabel="1"/>
+                        </page>
+                        <page string="AI Response" name="response"
+                              invisible="state not in ('answered',)">
+                            <field name="response" readonly="1" nolabel="1"/>
+                        </page>
+                        <page string="Raw Response" name="raw_response"
+                              invisible="state != 'answered'"
+                              groups="base.group_no_one">
+                            <field name="raw_response" readonly="1"/>
+                        </page>
+                        <page string="Error" name="error"
+                              invisible="state != 'error'">
+                            <div class="alert alert-danger" role="alert">
+                                <field name="error_message" readonly="1"/>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_ai_assistant_search" model="ir.ui.view">
+        <field name="name">biocrowny.ai.assistant.search</field>
+        <field name="model">biocrowny.ai.assistant</field>
+        <field name="arch" type="xml">
+            <search string="Search AI Queries">
+                <field name="name"/>
+                <field name="query"/>
+                <field name="context_type"/>
+                <filter string="Answered" name="filter_answered"
+                        domain="[('state', '=', 'answered')]"/>
+                <filter string="Errors" name="filter_error"
+                        domain="[('state', '=', 'error')]"/>
+                <filter string="My Queries" name="filter_mine"
+                        domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter string="Context" name="group_context"
+                            context="{'group_by': 'context_type'}"/>
+                    <filter string="Status" name="group_state"
+                            context="{'group_by': 'state'}"/>
+                    <filter string="User" name="group_user"
+                            context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_ai_assistant_list" model="ir.actions.act_window">
+        <field name="name">AI Queries</field>
+        <field name="res_model">biocrowny.ai.assistant</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ai_assistant_search"/>
+        <field name="context">{'search_default_filter_mine': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Ask your first question to the AI Assistant!
+            </p>
+            <p>
+                Powered by Google Gemini Pro 2.5, get insights about your manufacturing operations.
+            </p>
+        </field>
+    </record>
+
+    <!-- AI Configuration Action -->
+    <record id="action_ai_config" model="ir.actions.act_window">
+        <field name="name">AI Configuration</field>
+        <field name="res_model">biocrowny.ai.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- AI Config Form View -->
+    <record id="view_ai_config_form" model="ir.ui.view">
+        <field name="name">biocrowny.ai.config.form</field>
+        <field name="model">biocrowny.ai.config</field>
+        <field name="arch" type="xml">
+            <form string="AI Configuration">
+                <group>
+                    <group>
+                        <field name="gemini_api_key" password="True"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_save_config" string="Save" type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

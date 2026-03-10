@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top Menu -->
+    <menuitem id="menu_biocrowny_root"
+              name="BioCrowny Manufacturing"
+              sequence="10"
+              web_icon="biocrowny_manufacturing,static/description/icon.png"/>
+
+    <!-- Dashboard Submenu -->
+    <menuitem id="menu_biocrowny_dashboard"
+              name="Dashboard"
+              parent="menu_biocrowny_root"
+              action="action_biocrowny_dashboard"
+              sequence="1"/>
+
+    <!-- Shipments Menu -->
+    <menuitem id="menu_biocrowny_shipments"
+              name="Shipments"
+              parent="menu_biocrowny_root"
+              sequence="5"/>
+
+    <menuitem id="menu_shipments_all"
+              name="All Shipments"
+              parent="menu_biocrowny_shipments"
+              action="action_shipment_list"
+              sequence="1"/>
+
+    <menuitem id="menu_shipments_outbound"
+              name="Outbound Shipments"
+              parent="menu_biocrowny_shipments"
+              action="action_shipment_outbound"
+              sequence="2"/>
+
+    <menuitem id="menu_shipments_inbound"
+              name="Inbound Shipments"
+              parent="menu_biocrowny_shipments"
+              action="action_shipment_inbound"
+              sequence="3"/>
+
+    <!-- Production Menu -->
+    <menuitem id="menu_biocrowny_production"
+              name="Production"
+              parent="menu_biocrowny_root"
+              sequence="10"/>
+
+    <menuitem id="menu_production_formulas"
+              name="Product Formulas"
+              parent="menu_biocrowny_production"
+              action="action_product_formula_list"
+              sequence="1"/>
+
+    <menuitem id="menu_production_batches"
+              name="Production Batches"
+              parent="menu_biocrowny_production"
+              action="action_production_batch_list"
+              sequence="2"/>
+
+    <menuitem id="menu_production_raw_materials"
+              name="Raw Materials"
+              parent="menu_biocrowny_production"
+              action="action_raw_material_list"
+              sequence="3"/>
+
+    <!-- Quality Menu -->
+    <menuitem id="menu_biocrowny_quality"
+              name="Quality Control"
+              parent="menu_biocrowny_root"
+              sequence="15"/>
+
+    <menuitem id="menu_quality_checks"
+              name="Quality Checks"
+              parent="menu_biocrowny_quality"
+              action="action_quality_control_list"
+              sequence="1"/>
+
+    <!-- Contacts Menu -->
+    <menuitem id="menu_biocrowny_contacts"
+              name="Contacts"
+              parent="menu_biocrowny_root"
+              sequence="20"/>
+
+    <menuitem id="menu_contacts_customers"
+              name="Customers"
+              parent="menu_biocrowny_contacts"
+              action="action_customer_list"
+              sequence="1"/>
+
+    <menuitem id="menu_contacts_suppliers"
+              name="Suppliers"
+              parent="menu_biocrowny_contacts"
+              action="action_supplier_list"
+              sequence="2"/>
+
+    <!-- AI Assistant Menu -->
+    <menuitem id="menu_biocrowny_ai"
+              name="AI Assistant"
+              parent="menu_biocrowny_root"
+              sequence="25"/>
+
+    <menuitem id="menu_ai_queries"
+              name="AI Queries"
+              parent="menu_biocrowny_ai"
+              action="action_ai_assistant_list"
+              sequence="1"/>
+
+    <menuitem id="menu_ai_new_query"
+              name="New AI Query"
+              parent="menu_biocrowny_ai"
+              action="action_ai_query_wizard"
+              sequence="2"/>
+
+    <menuitem id="menu_ai_config"
+              name="AI Configuration"
+              parent="menu_biocrowny_ai"
+              action="action_ai_config"
+              sequence="10"/>
+</odoo>

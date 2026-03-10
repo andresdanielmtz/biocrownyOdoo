@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_formula,biocrowny.product.formula.all,model_biocrowny_product_formula,base.group_user,1,1,1,1
+access_formula_material_line,biocrowny.formula.material.line.all,model_biocrowny_formula_material_line,base.group_user,1,1,1,1
+access_raw_material,biocrowny.raw.material.all,model_biocrowny_raw_material,base.group_user,1,1,1,1
+access_production_batch,biocrowny.production.batch.all,model_biocrowny_production_batch,base.group_user,1,1,1,1
+access_shipment,biocrowny.shipment.all,model_biocrowny_shipment,base.group_user,1,1,1,1
+access_shipment_line,biocrowny.shipment.line.all,model_biocrowny_shipment_line,base.group_user,1,1,1,1
+access_quality_control,biocrowny.quality.control.all,model_biocrowny_quality_control,base.group_user,1,1,1,1
+access_customer,biocrowny.customer.all,model_biocrowny_customer,base.group_user,1,1,1,1
+access_supplier,biocrowny.supplier.all,model_biocrowny_supplier,base.group_user,1,1,1,1
+access_ai_assistant,biocrowny.ai.assistant.all,model_biocrowny_ai_assistant,base.group_user,1,1,1,1
+access_ai_config,biocrowny.ai.config.all,model_biocrowny_ai_config,base.group_user,1,1,1,1
+access_ai_query_wizard,biocrowny.ai.query.wizard.all,model_biocrowny_ai_query_wizard,base.group_user,1,1,1,1
+access_dashboard,biocrowny.dashboard.all,model_biocrowny_dashboard,base.group_user,1,0,0,0
+

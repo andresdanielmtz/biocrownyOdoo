@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="biocrowny_manufacturing.Dashboard">
+        <div class="bc-dashboard">
+            <!-- Header -->
+            <div class="bc-dashboard-header">
+                <h1><i class="fa fa-flask"/> BioCrowny Manufacturing</h1>
+                <button class="bc-refresh-btn" t-on-click="onRefresh">
+                    <i class="fa fa-refresh"/> Refresh
+                </button>
+            </div>
+
+            <!-- Loading State -->
+            <div t-if="state.loading" class="bc-loading">
+                <div style="text-align:center">
+                    <i class="fa fa-spinner fa-spin"/><br/>
+                    Loading dashboard data...
+                </div>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div t-if="!state.loading and state.data">
+                <!-- Tab Navigation -->
+                <div class="bc-tabs">
+                    <button class="bc-tab" t-att-class="{ active: state.activeTab === 'overview' }"
+                            t-on-click="() => this.setTab('overview')">
+                        <i class="fa fa-dashboard"/> Overview
+                    </button>
+                    <button class="bc-tab" t-att-class="{ active: state.activeTab === 'shipments' }"
+                            t-on-click="() => this.setTab('shipments')">
+                        <i class="fa fa-truck"/> Shipments
+                    </button>
+                    <button class="bc-tab" t-att-class="{ active: state.activeTab === 'production' }"
+                            t-on-click="() => this.setTab('production')">
+                        <i class="fa fa-industry"/> Production
+                    </button>
+                    <button class="bc-tab" t-att-class="{ active: state.activeTab === 'quality' }"
+                            t-on-click="() => this.setTab('quality')">
+                        <i class="fa fa-check-circle"/> Quality
+                    </button>
+                    <button class="bc-tab" t-att-class="{ active: state.activeTab === 'ai' }"
+                            t-on-click="() => this.setTab('ai')">
+                        <i class="fa fa-magic"/> AI Assistant
+                    </button>
+                </div>
+
+                <!-- ======== OVERVIEW TAB ======== -->
+                <div t-if="state.activeTab === 'overview'">
+                    <!-- Main KPIs -->
+                    <div class="bc-kpi-grid">
+                        <div class="bc-kpi-card green" t-on-click="openShipments">
+                            <div class="bc-kpi-icon"><i class="fa fa-truck"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.total_shipments)"/>
+                            <div class="bc-kpi-label">Total Shipments</div>
+                            <div class="bc-kpi-sub" t-esc="state.data.shipments_this_month + ' this month'"/>
+                        </div>
+                        <div class="bc-kpi-card blue" t-on-click="openBatches">
+                            <div class="bc-kpi-icon"><i class="fa fa-industry"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.total_batches)"/>
+                            <div class="bc-kpi-label">Production Batches</div>
+                            <div class="bc-kpi-sub" t-esc="state.data.active_batches + ' active'"/>
+                        </div>
+                        <div class="bc-kpi-card purple" t-on-click="openFormulas">
+                            <div class="bc-kpi-icon"><i class="fa fa-flask"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.total_formulas)"/>
+                            <div class="bc-kpi-label">Product Formulas</div>
+                            <div class="bc-kpi-sub" t-esc="state.data.active_formulas + ' in production'"/>
+                        </div>
+                        <div class="bc-kpi-card teal" t-on-click="openCustomers">
+                            <div class="bc-kpi-icon"><i class="fa fa-users"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.total_customers)"/>
+                            <div class="bc-kpi-label">Customers</div>
+                        </div>
+                        <div class="bc-kpi-card green">
+                            <div class="bc-kpi-icon"><i class="fa fa-dollar"/></div>
+                            <div class="bc-kpi-value" t-esc="formatCurrency(state.data.total_revenue)"/>
+                            <div class="bc-kpi-label">Total Revenue</div>
+                            <div class="bc-kpi-sub" t-esc="formatCurrency(state.data.monthly_revenue) + ' this month'"/>
+                        </div>
+                        <div class="bc-kpi-card orange" t-on-click="openQualityChecks">
+                            <div class="bc-kpi-icon"><i class="fa fa-check-circle"/></div>
+                            <div class="bc-kpi-value" t-esc="state.data.qc_pass_rate + '%'"/>
+                            <div class="bc-kpi-label">QC Pass Rate</div>
+                            <div class="bc-kpi-sub" t-esc="state.data.total_qc + ' total checks'"/>
+                        </div>
+                        <div class="bc-kpi-card red" t-on-click="openMaterials">
+                            <div class="bc-kpi-icon"><i class="fa fa-exclamation-triangle"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.low_stock + state.data.out_of_stock)"/>
+                            <div class="bc-kpi-label">Stock Alerts</div>
+                            <div class="bc-kpi-sub" t-esc="state.data.out_of_stock + ' out of stock'"/>
+                        </div>
+                        <div class="bc-kpi-card blue">
+                            <div class="bc-kpi-icon"><i class="fa fa-line-chart"/></div>
+                            <div class="bc-kpi-value" t-esc="state.data.avg_yield + '%'"/>
+                            <div class="bc-kpi-label">Avg Production Yield</div>
+                        </div>
+                    </div>
+
+                    <div class="bc-row">
+                        <!-- Recent Shipments Table -->
+                        <div class="bc-section">
+                            <div class="bc-section-title">
+                                <i class="fa fa-truck"/> Recent Shipments
+                            </div>
+                            <table class="bc-table">
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Customer/Supplier</th>
+                                        <th>Status</th>
+                                        <th>Value</th>
+                                        <th>Registered</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.recent_shipments" t-as="ship" t-key="ship.id">
+                                        <tr>
+                                            <td t-esc="ship.name"/>
+                                            <td t-esc="ship.customer"/>
+                                            <td>
+                                                <span class="bc-badge blue" t-esc="ship.state"/>
+                                            </td>
+                                            <td t-esc="formatCurrency(ship.total_value)"/>
+                                            <td t-esc="ship.registered_at"/>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="!state.data.recent_shipments.length">
+                                        <td colspan="5" style="text-align:center;color:#95a5a6;">
+                                            No shipments yet
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Low Stock Materials -->
+                        <div class="bc-section">
+                            <div class="bc-section-title">
+                                <i class="fa fa-exclamation-triangle" style="color:#e74c3c;"/> Stock Alerts
+                            </div>
+                            <table class="bc-table">
+                                <thead>
+                                    <tr>
+                                        <th>Material</th>
+                                        <th>Current</th>
+                                        <th>Minimum</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.low_stock_items" t-as="mat" t-key="mat.id">
+                                        <tr>
+                                            <td t-esc="mat.name"/>
+                                            <td><t t-esc="mat.stock"/> <t t-esc="mat.uom"/></td>
+                                            <td><t t-esc="mat.minimum"/> <t t-esc="mat.uom"/></td>
+                                            <td>
+                                                <span t-att-class="'bc-badge ' + (mat.status === 'Out of Stock' ? 'red' : 'orange')"
+                                                      t-esc="mat.status"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="!state.data.low_stock_items.length">
+                                        <td colspan="4" style="text-align:center;color:#27ae60;">
+                                            <i class="fa fa-check"/> All materials in stock!
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ======== SHIPMENTS TAB ======== -->
+                <div t-if="state.activeTab === 'shipments'">
+                    <div class="bc-kpi-grid">
+                        <div class="bc-kpi-card green" t-on-click="openShipments">
+                            <div class="bc-kpi-icon"><i class="fa fa-truck"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.total_shipments)"/>
+                            <div class="bc-kpi-label">Total Shipments</div>
+                        </div>
+                        <div class="bc-kpi-card orange">
+                            <div class="bc-kpi-icon"><i class="fa fa-clock-o"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.pending_shipments)"/>
+                            <div class="bc-kpi-label">Pending / In Transit</div>
+                        </div>
+                        <div class="bc-kpi-card blue">
+                            <div class="bc-kpi-icon"><i class="fa fa-check-square"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.delivered_shipments)"/>
+                            <div class="bc-kpi-label">Delivered</div>
+                        </div>
+                        <div class="bc-kpi-card green">
+                            <div class="bc-kpi-icon"><i class="fa fa-dollar"/></div>
+                            <div class="bc-kpi-value" t-esc="formatCurrency(state.data.total_revenue)"/>
+                            <div class="bc-kpi-label">Shipment Revenue</div>
+                        </div>
+                    </div>
+
+                    <div class="bc-row">
+                        <!-- Shipments by Type -->
+                        <div class="bc-section">
+                            <div class="bc-section-title">
+                                <i class="fa fa-pie-chart"/> Shipments by Type
+                            </div>
+                            <div class="bc-bar-chart">
+                                <t t-set="max_type" t-value="Math.max(...state.data.shipment_type_data.map(d => d.count), 1)"/>
+                                <t t-foreach="state.data.shipment_type_data" t-as="item" t-key="item.type">
+                                    <div class="bc-bar-item">
+                                        <div class="bc-bar-label" t-esc="item.type"/>
+                                        <div class="bc-bar-track">
+                                            <div class="bc-bar-fill green"
+                                                 t-attf-style="width: {{ Math.max(item.count / max_type * 100, 5) }}%"
+                                                 t-esc="item.count"/>
+                                        </div>
+                                        <div class="bc-bar-count" t-esc="item.count"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Shipments by Status -->
+                        <div class="bc-section">
+                            <div class="bc-section-title">
+                                <i class="fa fa-bar-chart"/> Shipments by Status
+                            </div>
+                            <div class="bc-bar-chart">
+                                <t t-set="max_status" t-value="Math.max(...state.data.shipment_status_data.map(d => d.count), 1)"/>
+                                <t t-foreach="state.data.shipment_status_data" t-as="item" t-key="item.status">
+                                    <div class="bc-bar-item">
+                                        <div class="bc-bar-label" t-esc="item.status"/>
+                                        <div class="bc-bar-track">
+                                            <div class="bc-bar-fill blue"
+                                                 t-attf-style="width: {{ Math.max(item.count / max_status * 100, 5) }}%"
+                                                 t-esc="item.count"/>
+                                        </div>
+                                        <div class="bc-bar-count" t-esc="item.count"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full Shipment Table -->
+                    <div class="bc-section">
+                        <div class="bc-section-title">
+                            <i class="fa fa-list"/> Recent Shipments
+                        </div>
+                        <table class="bc-table">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Type</th>
+                                    <th>Customer/Supplier</th>
+                                    <th>Status</th>
+                                    <th>Value</th>
+                                    <th>Registered At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="state.data.recent_shipments" t-as="ship" t-key="ship.id">
+                                    <tr>
+                                        <td><strong t-esc="ship.name"/></td>
+                                        <td t-esc="ship.type"/>
+                                        <td t-esc="ship.customer"/>
+                                        <td>
+                                            <span t-att-class="'bc-badge ' + (ship.state === 'Delivered' ? 'green' : ship.state === 'Cancelled' ? 'red' : 'blue')"
+                                                  t-esc="ship.state"/>
+                                        </td>
+                                        <td t-esc="formatCurrency(ship.total_value)"/>
+                                        <td t-esc="ship.registered_at"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ======== PRODUCTION TAB ======== -->
+                <div t-if="state.activeTab === 'production'">
+                    <div class="bc-kpi-grid">
+                        <div class="bc-kpi-card blue" t-on-click="openBatches">
+                            <div class="bc-kpi-icon"><i class="fa fa-industry"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.total_batches)"/>
+                            <div class="bc-kpi-label">Total Batches</div>
+                        </div>
+                        <div class="bc-kpi-card green">
+                            <div class="bc-kpi-icon"><i class="fa fa-play-circle"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.active_batches)"/>
+                            <div class="bc-kpi-label">Active Batches</div>
+                        </div>
+                        <div class="bc-kpi-card teal">
+                            <div class="bc-kpi-icon"><i class="fa fa-check"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.completed_batches)"/>
+                            <div class="bc-kpi-label">Completed</div>
+                        </div>
+                        <div class="bc-kpi-card purple">
+                            <div class="bc-kpi-icon"><i class="fa fa-line-chart"/></div>
+                            <div class="bc-kpi-value" t-esc="state.data.avg_yield + '%'"/>
+                            <div class="bc-kpi-label">Average Yield</div>
+                        </div>
+                        <div class="bc-kpi-card purple" t-on-click="openFormulas">
+                            <div class="bc-kpi-icon"><i class="fa fa-flask"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.active_formulas)"/>
+                            <div class="bc-kpi-label">Active Formulas</div>
+                        </div>
+                        <div class="bc-kpi-card orange" t-on-click="openMaterials">
+                            <div class="bc-kpi-icon"><i class="fa fa-cubes"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.total_materials)"/>
+                            <div class="bc-kpi-label">Raw Materials</div>
+                        </div>
+                    </div>
+
+                    <div class="bc-row">
+                        <!-- Formulas by Category -->
+                        <div class="bc-section">
+                            <div class="bc-section-title">
+                                <i class="fa fa-flask"/> Formulas by Category
+                            </div>
+                            <div class="bc-bar-chart">
+                                <t t-set="max_cat" t-value="Math.max(...state.data.formula_category_data.map(d => d.count), 1)"/>
+                                <t t-foreach="state.data.formula_category_data" t-as="item" t-key="item.category">
+                                    <div class="bc-bar-item">
+                                        <div class="bc-bar-label" t-esc="item.category"/>
+                                        <div class="bc-bar-track">
+                                            <div class="bc-bar-fill purple"
+                                                 t-attf-style="width: {{ Math.max(item.count / max_cat * 100, 5) }}%"
+                                                 t-esc="item.count"/>
+                                        </div>
+                                        <div class="bc-bar-count" t-esc="item.count"/>
+                                    </div>
+                                </t>
+                                <div t-if="!state.data.formula_category_data.length"
+                                     style="text-align:center;color:#95a5a6;padding:20px;">
+                                    No formulas yet
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top Customers -->
+                        <div class="bc-section">
+                            <div class="bc-section-title">
+                                <i class="fa fa-star"/> Top Customers by Revenue
+                            </div>
+                            <table class="bc-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Revenue</th>
+                                        <th>Shipments</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.top_customers" t-as="cust" t-key="cust.name">
+                                        <tr>
+                                            <td t-esc="cust.name"/>
+                                            <td t-esc="formatCurrency(cust.revenue)"/>
+                                            <td t-esc="cust.shipments"/>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="!state.data.top_customers.length">
+                                        <td colspan="3" style="text-align:center;color:#95a5a6;">
+                                            No customer data yet
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ======== QUALITY TAB ======== -->
+                <div t-if="state.activeTab === 'quality'">
+                    <div class="bc-kpi-grid">
+                        <div class="bc-kpi-card blue" t-on-click="openQualityChecks">
+                            <div class="bc-kpi-icon"><i class="fa fa-clipboard"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.total_qc)"/>
+                            <div class="bc-kpi-label">Total QC Checks</div>
+                        </div>
+                        <div class="bc-kpi-card green">
+                            <div class="bc-kpi-icon"><i class="fa fa-check-circle"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.qc_passed)"/>
+                            <div class="bc-kpi-label">Passed</div>
+                        </div>
+                        <div class="bc-kpi-card red">
+                            <div class="bc-kpi-icon"><i class="fa fa-times-circle"/></div>
+                            <div class="bc-kpi-value" t-esc="formatNumber(state.data.qc_failed)"/>
+                            <div class="bc-kpi-label">Failed</div>
+                        </div>
+                        <div class="bc-kpi-card teal">
+                            <div class="bc-kpi-icon"><i class="fa fa-percent"/></div>
+                            <div class="bc-kpi-value" t-esc="state.data.qc_pass_rate + '%'"/>
+                            <div class="bc-kpi-label">Pass Rate</div>
+                        </div>
+                    </div>
+
+                    <div class="bc-section">
+                        <div class="bc-section-title">
+                            <i class="fa fa-bar-chart"/> Quality Overview
+                        </div>
+                        <div class="bc-bar-chart">
+                            <div class="bc-bar-item">
+                                <div class="bc-bar-label">Passed</div>
+                                <div class="bc-bar-track">
+                                    <div class="bc-bar-fill green"
+                                         t-attf-style="width: {{ state.data.total_qc > 0 ? (state.data.qc_passed / state.data.total_qc * 100) : 0 }}%"
+                                         t-esc="state.data.qc_passed"/>
+                                </div>
+                                <div class="bc-bar-count" t-esc="state.data.qc_passed"/>
+                            </div>
+                            <div class="bc-bar-item">
+                                <div class="bc-bar-label">Failed</div>
+                                <div class="bc-bar-track">
+                                    <div class="bc-bar-fill red"
+                                         t-attf-style="width: {{ state.data.total_qc > 0 ? (state.data.qc_failed / state.data.total_qc * 100) : 0 }}%"
+                                         t-esc="state.data.qc_failed"/>
+                                </div>
+                                <div class="bc-bar-count" t-esc="state.data.qc_failed"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ======== AI ASSISTANT TAB ======== -->
+                <div t-if="state.activeTab === 'ai'">
+                    <div class="bc-ai-section">
+                        <div class="bc-section-title">
+                            <i class="fa fa-magic"/> AI Assistant — Powered by Google Gemini Pro 2.5
+                        </div>
+                        <div class="bc-ai-input-row">
+                            <input type="text" class="bc-ai-input"
+                                   placeholder="Ask about formulas, production, shipments, quality..."
+                                   t-att-value="state.aiQuery"
+                                   t-on-input="(ev) =&gt; this.state.aiQuery = ev.target.value"
+                                   t-on-keypress="(ev) =&gt; { ev.key === 'Enter' &amp;&amp; this.onAskAI(); }"/>
+                            <button class="bc-ai-btn" t-on-click="onAskAI"
+                                    t-att-disabled="state.aiLoading || !state.aiQuery.trim()">
+                                <i t-att-class="state.aiLoading ? 'fa fa-spinner fa-spin' : 'fa fa-paper-plane'"/>
+                                <t t-if="!state.aiLoading"> Ask AI</t>
+                                <t t-if="state.aiLoading"> Thinking...</t>
+                            </button>
+                        </div>
+                        <div t-if="state.aiLoading" class="bc-ai-loading">
+                            <i class="fa fa-spinner fa-spin"/> Gemini is analyzing your data...
+                        </div>
+                        <div t-if="state.aiResponse and !state.aiLoading"
+                             class="bc-ai-response"
+                             t-out="state.aiResponse"/>
+                    </div>
+
+                    <div class="bc-section">
+                        <div class="bc-section-title">
+                            <i class="fa fa-lightbulb-o"/> Quick Questions
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            <button class="bc-tab"
+                                    t-on-click="() => { this.state.aiQuery = 'Analyze our current production efficiency and suggest improvements'; this.onAskAI(); }">
+                                Production Efficiency
+                            </button>
+                            <button class="bc-tab"
+                                    t-on-click="() => { this.state.aiQuery = 'What raw materials are running low and what should we reorder?'; this.onAskAI(); }">
+                                Stock Recommendations
+                            </button>
+                            <button class="bc-tab"
+                                    t-on-click="() => { this.state.aiQuery = 'Analyze our shipment delivery performance and identify bottlenecks'; this.onAskAI(); }">
+                                Shipping Analysis
+                            </button>
+                            <button class="bc-tab"
+                                    t-on-click="() => { this.state.aiQuery = 'Review our quality control results and suggest areas for improvement'; this.onAskAI(); }">
+                                Quality Insights
+                            </button>
+                            <button class="bc-tab"
+                                    t-on-click="() => { this.state.aiQuery = 'Provide a cost analysis of our top products and suggest margin improvements'; this.onAskAI(); }">
+                                Cost Optimization
+                            </button>
+                            <button class="bc-tab"
+                                    t-on-click="() => { this.state.aiQuery = 'What safety compliance checks should we prioritize for our chemical products?'; this.onAskAI(); }">
+                                Safety Compliance
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bc-section" style="text-align:center;">
+                        <button class="bc-refresh-btn" t-on-click="openAIAssistant"
+                                style="background:#9b59b6;">
+                            <i class="fa fa-magic"/> Open Full AI Assistant
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

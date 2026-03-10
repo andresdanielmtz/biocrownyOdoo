@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ DASHBOARD ============ -->
+
+    <!-- Dashboard Action (Client Action) -->
+    <record id="action_biocrowny_dashboard" model="ir.actions.client">
+        <field name="name">BioCrowny Dashboard</field>
+        <field name="tag">biocrowny_dashboard</field>
+    </record>
+</odoo>

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ PRODUCTION BATCH VIEWS ============ -->
+
+    <!-- Tree View -->
+    <record id="view_production_batch_tree" model="ir.ui.view">
+        <field name="name">biocrowny.production.batch.tree</field>
+        <field name="model">biocrowny.production.batch</field>
+        <field name="arch" type="xml">
+            <list string="Production Batches"
+                  decoration-success="state == 'completed'"
+                  decoration-info="state == 'in_progress'"
+                  decoration-danger="state == 'rejected'">
+                <field name="name"/>
+                <field name="formula_id"/>
+                <field name="formula_category"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'completed'"
+                       decoration-info="state == 'in_progress'"
+                       decoration-warning="state == 'quality_check'"
+                       decoration-danger="state == 'rejected'"/>
+                <field name="planned_quantity"/>
+                <field name="produced_quantity"/>
+                <field name="yield_percentage" widget="progressbar"/>
+                <field name="quality_status" widget="badge"
+                       decoration-success="quality_status == 'passed'"
+                       decoration-danger="quality_status == 'failed'"/>
+                <field name="supervisor_id"/>
+                <field name="planned_start"/>
+                <field name="duration_hours"/>
+                <field name="production_cost"/>
+                <field name="registered_at"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_production_batch_form" model="ir.ui.view">
+        <field name="name">biocrowny.production.batch.form</field>
+        <field name="model">biocrowny.production.batch</field>
+        <field name="arch" type="xml">
+            <form string="Production Batch">
+                <header>
+                    <button name="action_start_production" string="Start Production"
+                            type="object" class="btn-primary"
+                            invisible="state != 'planned'"/>
+                    <button name="action_send_to_qc" string="Send to QC"
+                            type="object" class="btn-warning"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_complete" string="Complete"
+                            type="object" class="btn-success"
+                            invisible="state != 'quality_check'"/>
+                    <button name="action_reject" string="Reject"
+                            type="object" class="btn-danger"
+                            invisible="state != 'quality_check'"/>
+                    <button name="action_cancel" string="Cancel"
+                            type="object"
+                            invisible="state in ('completed', 'rejected', 'cancelled')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="planned,in_progress,quality_check,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Product Info">
+                            <field name="formula_id"/>
+                            <field name="formula_category"/>
+                            <field name="supervisor_id"/>
+                        </group>
+                        <group string="Quantities">
+                            <field name="planned_quantity"/>
+                            <field name="produced_quantity"/>
+                            <field name="rejected_quantity"/>
+                            <field name="uom"/>
+                            <field name="yield_percentage" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Schedule">
+                            <field name="planned_start"/>
+                            <field name="planned_end"/>
+                            <field name="actual_start"/>
+                            <field name="actual_end"/>
+                            <field name="duration_hours"/>
+                        </group>
+                        <group string="Cost &amp; Quality">
+                            <field name="production_cost"/>
+                            <field name="cost_per_unit"/>
+                            <field name="quality_status" widget="badge"/>
+                            <field name="shipped_quantity"/>
+                        </group>
+                    </group>
+                    <group string="Registration">
+                        <field name="registered_at"/>
+                    </group>
+                    <notebook>
+                        <page string="Operator Notes" name="notes">
+                            <field name="operator_notes"/>
+                        </page>
+                        <page string="Quality Checks" name="qc">
+                            <field name="quality_check_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="check_type"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'passed'"
+                                           decoration-danger="state == 'failed'"/>
+                                    <field name="overall_score"/>
+                                    <field name="inspector_id"/>
+                                    <field name="check_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Shipments" name="shipments">
+                            <field name="shipment_line_ids">
+                                <list>
+                                    <field name="shipment_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom"/>
+                                    <field name="lot_number"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_production_batch_search" model="ir.ui.view">
+        <field name="name">biocrowny.production.batch.search</field>
+        <field name="model">biocrowny.production.batch</field>
+        <field name="arch" type="xml">
+            <search string="Search Batches">
+                <field name="name"/>
+                <field name="formula_id"/>
+                <field name="supervisor_id"/>
+                <filter string="In Progress" name="filter_in_progress"
+                        domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Completed" name="filter_completed"
+                        domain="[('state', '=', 'completed')]"/>
+                <filter string="Quality Check" name="filter_qc"
+                        domain="[('state', '=', 'quality_check')]"/>
+                <filter string="This Month" name="filter_this_month"
+                        domain="[('registered_at', '>=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group>
+                    <filter string="Formula" name="group_formula" context="{'group_by': 'formula_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Category" name="group_category" context="{'group_by': 'formula_category'}"/>
+                    <filter string="Supervisor" name="group_supervisor" context="{'group_by': 'supervisor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Graph View -->
+    <record id="view_production_batch_graph" model="ir.ui.view">
+        <field name="name">biocrowny.production.batch.graph</field>
+        <field name="model">biocrowny.production.batch</field>
+        <field name="arch" type="xml">
+            <graph string="Production Analysis" type="bar">
+                <field name="formula_category"/>
+                <field name="produced_quantity" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record id="view_production_batch_pivot" model="ir.ui.view">
+        <field name="name">biocrowny.production.batch.pivot</field>
+        <field name="model">biocrowny.production.batch</field>
+        <field name="arch" type="xml">
+            <pivot string="Production Analysis">
+                <field name="formula_category" type="row"/>
+                <field name="state" type="col"/>
+                <field name="produced_quantity" type="measure"/>
+                <field name="production_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_production_batch_list" model="ir.actions.act_window">
+        <field name="name">Production Batches</field>
+        <field name="res_model">biocrowny.production.batch</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_production_batch_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first production batch!
+            </p>
+        </field>
+    </record>
+</odoo>

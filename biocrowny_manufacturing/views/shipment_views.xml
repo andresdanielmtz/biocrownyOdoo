@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ SHIPMENT VIEWS ============ -->
+
+    <!-- Tree View -->
+    <record id="view_shipment_tree" model="ir.ui.view">
+        <field name="name">biocrowny.shipment.tree</field>
+        <field name="model">biocrowny.shipment</field>
+        <field name="arch" type="xml">
+            <list string="Shipments"
+                  decoration-success="state == 'delivered'"
+                  decoration-info="state in ('shipped', 'in_transit')"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="shipment_type"/>
+                <field name="customer_id"/>
+                <field name="supplier_id"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'delivered'"
+                       decoration-info="state in ('shipped', 'in_transit')"
+                       decoration-warning="state in ('confirmed', 'packed')"
+                       decoration-danger="state in ('returned', 'cancelled')"/>
+                <field name="line_count"/>
+                <field name="total_quantity"/>
+                <field name="total_weight_kg"/>
+                <field name="total_value"/>
+                <field name="carrier"/>
+                <field name="tracking_number"/>
+                <field name="scheduled_date"/>
+                <field name="registered_at"/>
+                <field name="registered_by"/>
+                <field name="priority" widget="priority"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_shipment_form" model="ir.ui.view">
+        <field name="name">biocrowny.shipment.form</field>
+        <field name="model">biocrowny.shipment</field>
+        <field name="arch" type="xml">
+            <form string="Shipment">
+                <header>
+                    <button name="action_confirm" string="Confirm"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_pack" string="Mark Packed"
+                            type="object" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_ship" string="Ship"
+                            type="object" class="btn-success"
+                            invisible="state != 'packed'"/>
+                    <button name="action_in_transit" string="In Transit"
+                            type="object"
+                            invisible="state != 'shipped'"/>
+                    <button name="action_deliver" string="Mark Delivered"
+                            type="object" class="btn-success"
+                            invisible="state != 'in_transit'"/>
+                    <button name="action_return" string="Return"
+                            type="object" class="btn-warning"
+                            invisible="state not in ('delivered', 'in_transit')"/>
+                    <button name="action_cancel" string="Cancel"
+                            type="object" class="btn-danger"
+                            invisible="state in ('delivered', 'cancelled', 'returned')"/>
+                    <button name="action_reset_draft" string="Reset to Draft"
+                            type="object"
+                            invisible="state not in ('cancelled', 'returned')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,packed,shipped,in_transit,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <field name="priority" widget="priority"/>
+                    </div>
+                    <group>
+                        <group string="Shipment Info">
+                            <field name="shipment_type"/>
+                            <field name="customer_id"
+                                   invisible="shipment_type not in ('outbound', 'return')"/>
+                            <field name="supplier_id"
+                                   invisible="shipment_type != 'inbound'"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                        </group>
+                        <group string="Logistics">
+                            <field name="carrier"/>
+                            <field name="tracking_number"/>
+                            <field name="vehicle_plate"/>
+                            <field name="driver_name"/>
+                            <field name="driver_phone"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Scheduling">
+                            <field name="scheduled_date"/>
+                            <field name="shipped_date"/>
+                            <field name="delivered_date"/>
+                            <field name="transit_days"/>
+                        </group>
+                        <group string="Totals">
+                            <field name="line_count"/>
+                            <field name="total_quantity"/>
+                            <field name="total_weight_kg"/>
+                            <field name="total_value"/>
+                        </group>
+                    </group>
+                    <group string="Registration Tracking"
+                           col="4">
+                        <field name="registered_at"/>
+                        <field name="registered_by"/>
+                        <field name="confirmed_at"/>
+                        <field name="packed_at"/>
+                        <field name="last_status_update"/>
+                    </group>
+                    <group>
+                        <group string="Origin">
+                            <field name="origin_address"/>
+                        </group>
+                        <group string="Destination">
+                            <field name="destination_address"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Shipment Lines" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="formula_id"/>
+                                    <field name="batch_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom"/>
+                                    <field name="weight_kg"/>
+                                    <field name="unit_price"/>
+                                    <field name="value"/>
+                                    <field name="lot_number"/>
+                                    <field name="expiry_date"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <group>
+                                <field name="notes" placeholder="Internal notes..."/>
+                                <field name="delivery_instructions"
+                                       placeholder="Special delivery instructions..."/>
+                            </group>
+                        </page>
+                        <page string="Documents" name="documents">
+                            <group>
+                                <field name="bill_of_lading" filename="bill_of_lading_filename"/>
+                                <field name="bill_of_lading_filename" invisible="1"/>
+                                <field name="packing_list" filename="packing_list_filename"/>
+                                <field name="packing_list_filename" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_shipment_search" model="ir.ui.view">
+        <field name="name">biocrowny.shipment.search</field>
+        <field name="model">biocrowny.shipment</field>
+        <field name="arch" type="xml">
+            <search string="Search Shipments">
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="supplier_id"/>
+                <field name="tracking_number"/>
+                <field name="carrier"/>
+                <filter string="Outbound" name="filter_outbound"
+                        domain="[('shipment_type', '=', 'outbound')]"/>
+                <filter string="Inbound" name="filter_inbound"
+                        domain="[('shipment_type', '=', 'inbound')]"/>
+                <separator/>
+                <filter string="Draft" name="filter_draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter string="Pending" name="filter_pending"
+                        domain="[('state', 'in', ['confirmed', 'packed'])]"/>
+                <filter string="In Transit" name="filter_transit"
+                        domain="[('state', 'in', ['shipped', 'in_transit'])]"/>
+                <filter string="Delivered" name="filter_delivered"
+                        domain="[('state', '=', 'delivered')]"/>
+                <separator/>
+                <filter string="This Month" name="filter_this_month"
+                        domain="[('registered_at', '>=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Urgent" name="filter_urgent"
+                        domain="[('priority', '=', '3')]"/>
+                <separator/>
+                <group>
+                    <filter string="Type" name="group_type" context="{'group_by': 'shipment_type'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Customer" name="group_customer" context="{'group_by': 'customer_id'}"/>
+                    <filter string="Carrier" name="group_carrier" context="{'group_by': 'carrier'}"/>
+                    <filter string="Registered Date" name="group_registered" context="{'group_by': 'registered_at:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_shipment_kanban" model="ir.ui.view">
+        <field name="name">biocrowny.shipment.kanban</field>
+        <field name="model">biocrowny.shipment</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="shipment_type"/>
+                <field name="state"/>
+                <field name="customer_id"/>
+                <field name="total_value"/>
+                <field name="priority"/>
+                <field name="registered_at"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click oe_kanban_card">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong><field name="name"/></strong>
+                                </div>
+                                <field name="priority" widget="priority"/>
+                            </div>
+                            <div>
+                                <field name="customer_id"/>
+                            </div>
+                            <div class="mt-1">
+                                <strong>Value:</strong>
+                                <field name="total_value" widget="monetary"/>
+                            </div>
+                            <div class="text-muted small">
+                                Registered: <field name="registered_at"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Graph View -->
+    <record id="view_shipment_graph" model="ir.ui.view">
+        <field name="name">biocrowny.shipment.graph</field>
+        <field name="model">biocrowny.shipment</field>
+        <field name="arch" type="xml">
+            <graph string="Shipment Analysis" type="bar">
+                <field name="shipment_type"/>
+                <field name="total_value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record id="view_shipment_pivot" model="ir.ui.view">
+        <field name="name">biocrowny.shipment.pivot</field>
+        <field name="model">biocrowny.shipment</field>
+        <field name="arch" type="xml">
+            <pivot string="Shipment Analysis">
+                <field name="shipment_type" type="row"/>
+                <field name="state" type="col"/>
+                <field name="total_value" type="measure"/>
+                <field name="total_quantity" type="measure"/>
+                <field name="total_weight_kg" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_shipment_list" model="ir.actions.act_window">
+        <field name="name">All Shipments</field>
+        <field name="res_model">biocrowny.shipment</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_shipment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register your first shipment!
+            </p>
+            <p>
+                Track all outbound and inbound shipments for your cleaning products.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_shipment_outbound" model="ir.actions.act_window">
+        <field name="name">Outbound Shipments</field>
+        <field name="res_model">biocrowny.shipment</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_shipment_search"/>
+        <field name="domain">[('shipment_type', '=', 'outbound')]</field>
+        <field name="context">{'default_shipment_type': 'outbound'}</field>
+    </record>
+
+    <record id="action_shipment_inbound" model="ir.actions.act_window">
+        <field name="name">Inbound Shipments</field>
+        <field name="res_model">biocrowny.shipment</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_shipment_search"/>
+        <field name="domain">[('shipment_type', '=', 'inbound')]</field>
+        <field name="context">{'default_shipment_type': 'inbound'}</field>
+    </record>
+</odoo>

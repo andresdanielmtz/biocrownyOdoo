@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ PRODUCT FORMULA VIEWS ============ -->
+
+    <!-- Tree View -->
+    <record id="view_product_formula_tree" model="ir.ui.view">
+        <field name="name">biocrowny.product.formula.tree</field>
+        <field name="model">biocrowny.product.formula</field>
+        <field name="arch" type="xml">
+            <list string="Product Formulas" decoration-success="state == 'production'"
+                  decoration-muted="state == 'discontinued'"
+                  decoration-info="state == 'approved'">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'production'"
+                       decoration-info="state == 'approved'"
+                       decoration-warning="state == 'testing'"
+                       decoration-danger="state == 'discontinued'"/>
+                <field name="ph_level"/>
+                <field name="concentration"/>
+                <field name="unit_cost"/>
+                <field name="selling_price"/>
+                <field name="margin" widget="progressbar"/>
+                <field name="total_material_cost"/>
+                <field name="batch_count"/>
+                <field name="created_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_product_formula_form" model="ir.ui.view">
+        <field name="name">biocrowny.product.formula.form</field>
+        <field name="model">biocrowny.product.formula</field>
+        <field name="arch" type="xml">
+            <form string="Product Formula">
+                <header>
+                    <button name="action_start_testing" string="Start Testing"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve"
+                            type="object" class="btn-primary"
+                            invisible="state != 'testing'"/>
+                    <button name="action_start_production" string="Start Production"
+                            type="object" class="btn-success"
+                            invisible="state != 'approved'"/>
+                    <button name="action_discontinue" string="Discontinue"
+                            type="object" class="btn-danger"
+                            invisible="state not in ('production', 'approved')"/>
+                    <button name="action_reset_draft" string="Reset to Draft"
+                            type="object"
+                            invisible="state not in ('testing', 'discontinued')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,testing,approved,production"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_production_batch_list)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-industry">
+                            <field name="batch_count" widget="statinfo" string="Batches"/>
+                        </button>
+                    </div>
+                    <field name="image" widget="image" class="oe_avatar"
+                           options="{'preview_image': 'image'}"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="reference" readonly="1"/>
+                        </h1>
+                        <h2>
+                            <field name="name" placeholder="Formula Name"/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group string="Classification">
+                            <field name="category"/>
+                            <field name="fragrance"/>
+                            <field name="color"/>
+                        </group>
+                        <group string="Specifications">
+                            <field name="ph_level"/>
+                            <field name="concentration"/>
+                            <field name="volume_ml"/>
+                            <field name="weight_kg"/>
+                            <field name="shelf_life_months"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Pricing">
+                            <field name="unit_cost"/>
+                            <field name="selling_price"/>
+                            <field name="margin"/>
+                            <field name="total_material_cost"/>
+                        </group>
+                        <group string="Safety">
+                            <field name="hazard_class"/>
+                            <field name="safety_data_sheet" filename="safety_data_sheet_filename"/>
+                            <field name="safety_data_sheet_filename" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Timestamps">
+                        <field name="created_date"/>
+                        <field name="approved_date"/>
+                        <field name="last_produced_date"/>
+                    </group>
+                    <notebook>
+                        <page string="Raw Materials" name="materials">
+                            <field name="raw_material_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="raw_material_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom"/>
+                                    <field name="percentage"/>
+                                    <field name="unit_price"/>
+                                    <field name="subtotal"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Describe this formula..."/>
+                        </page>
+                        <page string="Handling Instructions" name="handling">
+                            <field name="handling_instructions"
+                                   placeholder="Special handling instructions..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_product_formula_search" model="ir.ui.view">
+        <field name="name">biocrowny.product.formula.search</field>
+        <field name="model">biocrowny.product.formula</field>
+        <field name="arch" type="xml">
+            <search string="Search Formulas">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="category"/>
+                <filter string="In Production" name="filter_production"
+                        domain="[('state', '=', 'production')]"/>
+                <filter string="Approved" name="filter_approved"
+                        domain="[('state', '=', 'approved')]"/>
+                <filter string="Draft" name="filter_draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter string="Detergents" name="filter_detergent"
+                        domain="[('category', 'in', ['detergent_liquid', 'detergent_powder', 'detergent_pods'])]"/>
+                <filter string="Cleaners" name="filter_cleaners"
+                        domain="[('category', 'in', ['glass_cleaner', 'floor_cleaner', 'multi_purpose', 'bathroom_cleaner'])]"/>
+                <group>
+                    <filter string="Category" name="group_category" context="{'group_by': 'category'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Hazard Class" name="group_hazard" context="{'group_by': 'hazard_class'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_product_formula_kanban" model="ir.ui.view">
+        <field name="name">biocrowny.product.formula.kanban</field>
+        <field name="model">biocrowny.product.formula</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" default_group_by="state">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="category"/>
+                <field name="state"/>
+                <field name="selling_price"/>
+                <field name="image"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <img t-att-src="kanban_image('biocrowny.product.formula', 'image', record.id.raw_value)"
+                                     alt="Product" class="o_image_64_cover"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong><field name="name"/></strong>
+                                <div><field name="reference"/></div>
+                                <div><field name="category"/></div>
+                                <div class="mt-1">
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'production'"
+                                           decoration-info="state == 'approved'"
+                                           decoration-warning="state == 'testing'"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record id="view_product_formula_pivot" model="ir.ui.view">
+        <field name="name">biocrowny.product.formula.pivot</field>
+        <field name="model">biocrowny.product.formula</field>
+        <field name="arch" type="xml">
+            <pivot string="Formula Analysis">
+                <field name="category" type="row"/>
+                <field name="state" type="col"/>
+                <field name="selling_price" type="measure"/>
+                <field name="unit_cost" type="measure"/>
+                <field name="margin" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Graph View -->
+    <record id="view_product_formula_graph" model="ir.ui.view">
+        <field name="name">biocrowny.product.formula.graph</field>
+        <field name="model">biocrowny.product.formula</field>
+        <field name="arch" type="xml">
+            <graph string="Formula Overview" type="bar">
+                <field name="category"/>
+                <field name="selling_price" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_product_formula_list" model="ir.actions.act_window">
+        <field name="name">Product Formulas</field>
+        <field name="res_model">biocrowny.product.formula</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+        <field name="search_view_id" ref="view_product_formula_search"/>
+        <field name="context">{'search_default_filter_production': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first product formula!
+            </p>
+            <p>
+                Define the recipes and specifications for your detergents and cleaning products.
+            </p>
+        </field>
+    </record>
+</odoo>
