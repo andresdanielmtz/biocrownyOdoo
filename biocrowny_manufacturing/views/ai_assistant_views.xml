@@ -7,7 +7,7 @@
         <field name="name">biocrowny.ai.assistant.tree</field>
         <field name="model">biocrowny.ai.assistant</field>
         <field name="arch" type="xml">
-            <list string="AI Queries"
+            <list string="Consultas IA"
                   decoration-success="state == 'answered'"
                   decoration-danger="state == 'error'"
                   decoration-info="state == 'sent'">
@@ -31,17 +31,17 @@
         <field name="name">biocrowny.ai.assistant.form</field>
         <field name="model">biocrowny.ai.assistant</field>
         <field name="arch" type="xml">
-            <form string="AI Query">
+            <form string="Consulta IA">
                 <header>
-                    <button name="action_send_query" string="Ask Gemini AI"
+                    <button name="action_send_query" string="Preguntar a Gemini IA"
                             type="object" class="btn-primary"
                             invisible="state != 'draft'"
                             icon="fa-magic"/>
-                    <button name="action_retry" string="Retry"
+                    <button name="action_retry" string="Reintentar"
                             type="object" class="btn-warning"
                             invisible="state != 'error'"
                             icon="fa-refresh"/>
-                    <button name="action_reset" string="Reset"
+                    <button name="action_reset" string="Restablecer"
                             type="object"
                             invisible="state == 'draft'"/>
                     <field name="state" widget="statusbar"/>
@@ -65,17 +65,17 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Question" name="question">
+                        <page string="Pregunta" name="question">
                             <label for="query"/>
                             <field name="query"
                                    placeholder="Ask anything about your manufacturing operations, formulas, quality, shipments..."
                                    nolabel="1"/>
                         </page>
-                        <page string="AI Response" name="response"
+                        <page string="Respuesta IA" name="response"
                               invisible="state not in ('answered',)">
                             <field name="response" readonly="1" nolabel="1"/>
                         </page>
-                        <page string="Raw Response" name="raw_response"
+                        <page string="Respuesta Sin Formato" name="raw_response"
                               invisible="state != 'answered'"
                               groups="base.group_no_one">
                             <field name="raw_response" readonly="1"/>
@@ -97,22 +97,22 @@
         <field name="name">biocrowny.ai.assistant.search</field>
         <field name="model">biocrowny.ai.assistant</field>
         <field name="arch" type="xml">
-            <search string="Search AI Queries">
+            <search string="Buscar Consultas IA">
                 <field name="name"/>
                 <field name="query"/>
                 <field name="context_type"/>
-                <filter string="Answered" name="filter_answered"
+                <filter string="Respondido" name="filter_answered"
                         domain="[('state', '=', 'answered')]"/>
-                <filter string="Errors" name="filter_error"
+                <filter string="Errores" name="filter_error"
                         domain="[('state', '=', 'error')]"/>
-                <filter string="My Queries" name="filter_mine"
+                <filter string="Mis Consultas" name="filter_mine"
                         domain="[('user_id', '=', uid)]"/>
                 <group>
-                    <filter string="Context" name="group_context"
+                    <filter string="Contexto" name="group_context"
                             context="{'group_by': 'context_type'}"/>
-                    <filter string="Status" name="group_state"
+                    <filter string="Estado" name="group_state"
                             context="{'group_by': 'state'}"/>
-                    <filter string="User" name="group_user"
+                    <filter string="Usuario" name="group_user"
                             context="{'group_by': 'user_id'}"/>
                 </group>
             </search>
@@ -121,24 +121,24 @@
 
     <!-- Action -->
     <record id="action_ai_assistant_list" model="ir.actions.act_window">
-        <field name="name">AI Queries</field>
+        <field name="name">Consultas IA</field>
         <field name="res_model">biocrowny.ai.assistant</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_ai_assistant_search"/>
         <field name="context">{'search_default_filter_mine': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Ask your first question to the AI Assistant!
+                ¡Haz tu primera pregunta al Asistente IA!
             </p>
             <p>
-                Powered by Google Gemini Pro 2.5, get insights about your manufacturing operations.
+                Con tecnología de Google Gemini Pro 2.5, obtén información sobre tus operaciones de manufactura.
             </p>
         </field>
     </record>
 
     <!-- AI Configuration Action -->
     <record id="action_ai_config" model="ir.actions.act_window">
-        <field name="name">AI Configuration</field>
+        <field name="name">Configuración IA</field>
         <field name="res_model">biocrowny.ai.config</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
@@ -149,16 +149,16 @@
         <field name="name">biocrowny.ai.config.form</field>
         <field name="model">biocrowny.ai.config</field>
         <field name="arch" type="xml">
-            <form string="AI Configuration">
+            <form string="Configuración IA">
                 <group>
                     <group>
                         <field name="gemini_api_key" password="True"/>
                     </group>
                 </group>
                 <footer>
-                    <button name="action_save_config" string="Save" type="object"
+                    <button name="action_save_config" string="Guardar" type="object"
                             class="btn-primary"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>

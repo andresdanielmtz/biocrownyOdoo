@@ -4,7 +4,7 @@
 
     <!-- Dashboard Action (Client Action) -->
     <record id="action_biocrowny_dashboard" model="ir.actions.client">
-        <field name="name">BioCrowny Dashboard</field>
+        <field name="name">Panel de Control BioCrowny</field>
         <field name="tag">biocrowny_dashboard</field>
     </record>
 </odoo>

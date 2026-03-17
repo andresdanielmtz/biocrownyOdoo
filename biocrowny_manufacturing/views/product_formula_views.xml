@@ -7,7 +7,7 @@
         <field name="name">biocrowny.product.formula.tree</field>
         <field name="model">biocrowny.product.formula</field>
         <field name="arch" type="xml">
-            <list string="Product Formulas" decoration-success="state == 'production'"
+            <list string="Fórmulas de Producto" decoration-success="state == 'production'"
                   decoration-muted="state == 'discontinued'"
                   decoration-info="state == 'approved'">
                 <field name="reference"/>
@@ -35,21 +35,21 @@
         <field name="name">biocrowny.product.formula.form</field>
         <field name="model">biocrowny.product.formula</field>
         <field name="arch" type="xml">
-            <form string="Product Formula">
+            <form string="Fórmula de Producto">
                 <header>
-                    <button name="action_start_testing" string="Start Testing"
+                    <button name="action_start_testing" string="Iniciar Pruebas"
                             type="object" class="btn-primary"
                             invisible="state != 'draft'"/>
-                    <button name="action_approve" string="Approve"
+                    <button name="action_approve" string="Aprobar"
                             type="object" class="btn-primary"
                             invisible="state != 'testing'"/>
-                    <button name="action_start_production" string="Start Production"
+                    <button name="action_start_production" string="Iniciar Producción"
                             type="object" class="btn-success"
                             invisible="state != 'approved'"/>
-                    <button name="action_discontinue" string="Discontinue"
+                    <button name="action_discontinue" string="Descontinuar"
                             type="object" class="btn-danger"
                             invisible="state not in ('production', 'approved')"/>
-                    <button name="action_reset_draft" string="Reset to Draft"
+                    <button name="action_reset_draft" string="Restablecer a Borrador"
                             type="object"
                             invisible="state not in ('testing', 'discontinued')"/>
                     <field name="state" widget="statusbar"
@@ -61,7 +61,7 @@
                                 type="action"
                                 class="oe_stat_button"
                                 icon="fa-industry">
-                            <field name="batch_count" widget="statinfo" string="Batches"/>
+                            <field name="batch_count" widget="statinfo" string="Lotes"/>
                         </button>
                     </div>
                     <field name="image" widget="image" class="oe_avatar"
@@ -75,12 +75,12 @@
                         </h2>
                     </div>
                     <group>
-                        <group string="Classification">
+                        <group string="Clasificación">
                             <field name="category"/>
                             <field name="fragrance"/>
                             <field name="color"/>
                         </group>
-                        <group string="Specifications">
+                        <group string="Especificaciones">
                             <field name="ph_level"/>
                             <field name="concentration"/>
                             <field name="volume_ml"/>
@@ -89,25 +89,25 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Pricing">
+                        <group string="Precios">
                             <field name="unit_cost"/>
                             <field name="selling_price"/>
                             <field name="margin"/>
                             <field name="total_material_cost"/>
                         </group>
-                        <group string="Safety">
+                        <group string="Seguridad">
                             <field name="hazard_class"/>
                             <field name="safety_data_sheet" filename="safety_data_sheet_filename"/>
                             <field name="safety_data_sheet_filename" invisible="1"/>
                         </group>
                     </group>
-                    <group string="Timestamps">
+                    <group string="Fechas">
                         <field name="created_date"/>
                         <field name="approved_date"/>
                         <field name="last_produced_date"/>
                     </group>
                     <notebook>
-                        <page string="Raw Materials" name="materials">
+                        <page string="Materias Primas" name="materials">
                             <field name="raw_material_ids">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
@@ -121,10 +121,10 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Description" name="description">
+                        <page string="Descripción" name="description">
                             <field name="description" placeholder="Describe this formula..."/>
                         </page>
-                        <page string="Handling Instructions" name="handling">
+                        <page string="Instrucciones de Manejo" name="handling">
                             <field name="handling_instructions"
                                    placeholder="Special handling instructions..."/>
                         </page>
@@ -144,25 +144,25 @@
         <field name="name">biocrowny.product.formula.search</field>
         <field name="model">biocrowny.product.formula</field>
         <field name="arch" type="xml">
-            <search string="Search Formulas">
+            <search string="Buscar Fórmulas">
                 <field name="name"/>
                 <field name="reference"/>
                 <field name="category"/>
-                <filter string="In Production" name="filter_production"
+                <filter string="En Producción" name="filter_production"
                         domain="[('state', '=', 'production')]"/>
-                <filter string="Approved" name="filter_approved"
+                <filter string="Aprobado" name="filter_approved"
                         domain="[('state', '=', 'approved')]"/>
-                <filter string="Draft" name="filter_draft"
+                <filter string="Borrador" name="filter_draft"
                         domain="[('state', '=', 'draft')]"/>
                 <separator/>
-                <filter string="Detergents" name="filter_detergent"
+                <filter string="Detergentes" name="filter_detergent"
                         domain="[('category', 'in', ['detergent_liquid', 'detergent_powder', 'detergent_pods'])]"/>
-                <filter string="Cleaners" name="filter_cleaners"
+                <filter string="Limpiadores" name="filter_cleaners"
                         domain="[('category', 'in', ['glass_cleaner', 'floor_cleaner', 'multi_purpose', 'bathroom_cleaner'])]"/>
                 <group>
-                    <filter string="Category" name="group_category" context="{'group_by': 'category'}"/>
-                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
-                    <filter string="Hazard Class" name="group_hazard" context="{'group_by': 'hazard_class'}"/>
+                    <filter string="Categoría" name="group_category" context="{'group_by': 'category'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Clase de Peligro" name="group_hazard" context="{'group_by': 'hazard_class'}"/>
                 </group>
             </search>
         </field>
@@ -234,17 +234,17 @@
 
     <!-- Action -->
     <record id="action_product_formula_list" model="ir.actions.act_window">
-        <field name="name">Product Formulas</field>
+        <field name="name">Fórmulas de Producto</field>
         <field name="res_model">biocrowny.product.formula</field>
         <field name="view_mode">list,form,kanban,pivot,graph</field>
         <field name="search_view_id" ref="view_product_formula_search"/>
         <field name="context">{'search_default_filter_production': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Create your first product formula!
+                ¡Crea tu primera fórmula de producto!
             </p>
             <p>
-                Define the recipes and specifications for your detergents and cleaning products.
+                Define las recetas y especificaciones de tus detergentes y productos de limpieza.
             </p>
         </field>
     </record>

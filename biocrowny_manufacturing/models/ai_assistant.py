@@ -63,11 +63,11 @@ class AIAssistant(models.Model):
         )
         if not api_key:
             raise UserError(
-                "Google Gemini API key is not configured.\n\n"
-                "Please go to Settings > Technical > Parameters > System Parameters\n"
-                "and create a parameter with:\n"
-                "  Key: biocrowny_manufacturing.gemini_api_key\n"
-                "  Value: your-gemini-api-key"
+                "La clave API de Google Gemini no está configurada.\n\n"
+                "Por favor ve a Ajustes > Técnico > Parámetros > Parámetros del Sistema\n"
+                "y crea un parámetro con:\n"
+                "  Clave: biocrowny_manufacturing.gemini_api_key\n"
+                "  Valor: tu-clave-api-gemini"
             )
         return api_key
 
@@ -96,32 +96,32 @@ class AIAssistant(models.Model):
         )
         formula_names = ', '.join(recent_formulas.mapped('name')) if recent_formulas else 'None yet'
 
-        context = f"""You are BioCrowny's AI manufacturing assistant. This is a DEMO environment.
+        context = f"""Eres el asistente de manufactura de BioCrowny con IA. Este es un entorno DEMO.
 
-Current data: {formula_count} formulas ({len(recent_formulas)} active: {formula_names}), \
-{batch_count} batches ({active_batches} in progress), {shipment_count} shipments \
-({pending_shipments} pending), {low_stock_materials} low-stock materials, {qc_failures} QC failures.
+Datos actuales: {formula_count} fórmulas ({len(recent_formulas)} activas: {formula_names}), \
+{batch_count} lotes ({active_batches} en progreso), {shipment_count} envíos \
+({pending_shipments} pendientes), {low_stock_materials} materiales con stock bajo, {qc_failures} fallas de calidad.
 
-RULES:
-- Keep answers SHORT (3-5 bullet points max). This is a demo, not a full consultation.
-- Reply in PLAIN TEXT only. No HTML tags, no markdown formatting, no special syntax.
-- Just write normal sentences and use line breaks to separate points.
-- Be friendly, concise, and reference the company data above when relevant.
-- End with one brief follow-up question."""
+REGLAS:
+- Mantén las respuestas CORTAS (3-5 puntos máximo). Esto es una demo, no una consulta completa.
+- Responde SOLO EN ESPAÑOL y en TEXTO PLANO. Sin etiquetas HTML, sin formato markdown, sin sintaxis especial.
+- Escribe oraciones normales y usa saltos de línea para separar puntos.
+- Sé amigable, conciso y haz referencia a los datos de la empresa cuando sea relevante.
+- Termina con una breve pregunta de seguimiento."""
 
         return context
 
     def _get_context_specific_prompt(self):
         """Add context-specific instructions based on query type."""
         context_prompts = {
-            'formula': "Focus on chemical formulation advice, ingredient interactions, and optimization suggestions.",
-            'quality': "Focus on quality control metrics, testing procedures, and root cause analysis.",
-            'production': "Focus on production scheduling, capacity planning, and efficiency improvements.",
-            'shipment': "Focus on logistics optimization, delivery scheduling, and shipping cost reduction.",
-            'cost': "Focus on cost breakdown, margin analysis, and cost reduction opportunities.",
-            'safety': "Focus on safety regulations, hazard assessment, and compliance requirements.",
-            'market': "Focus on market trends, competitive analysis, and product positioning.",
-            'general': "Provide comprehensive manufacturing guidance.",
+            'formula': "Enfócate en consejos de formulación química, interacciones de ingredientes y sugerencias de optimización.",
+            'quality': "Enfócate en métricas de control de calidad, procedimientos de prueba y análisis de causa raíz.",
+            'production': "Enfócate en programación de producción, planificación de capacidad y mejoras de eficiencia.",
+            'shipment': "Enfócate en optimización logística, programación de entregas y reducción de costos de envío.",
+            'cost': "Enfócate en desglose de costos, análisis de márgenes y oportunidades de reducción de costos.",
+            'safety': "Enfócate en regulaciones de seguridad, evaluación de riesgos y requisitos de cumplimiento.",
+            'market': "Enfócate en tendencias de mercado, análisis competitivo y posicionamiento de producto.",
+            'general': "Proporciona orientación integral sobre manufactura.",
         }
         return context_prompts.get(self.context_type, '')
 
@@ -197,7 +197,7 @@ RULES:
                     parts = candidates[0].get('content', {}).get('parts', [])
                     response_text = '\n'.join(p.get('text', '') for p in parts)
                 else:
-                    response_text = "No response generated."
+                    response_text = "No se generó respuesta."
 
                 # Get token count
                 usage = result.get('usageMetadata', {})
@@ -232,18 +232,18 @@ RULES:
         except requests.exceptions.Timeout:
             self.write({
                 'state': 'error',
-                'error_message': "Request timed out after 60 seconds.",
+                'error_message': "La solicitud excedió el tiempo de espera de 60 segundos.",
             })
         except requests.exceptions.ConnectionError:
             self.write({
                 'state': 'error',
-                'error_message': "Could not connect to Google Gemini API. Check your internet connection.",
+                'error_message': "No se pudo conectar a la API de Google Gemini. Verifica tu conexión a internet.",
             })
         except Exception as e:
             _logger.exception("Gemini API error")
             self.write({
                 'state': 'error',
-                'error_message': f"Unexpected error: {str(e)}",
+                'error_message': f"Error inesperado: {str(e)}",
             })
 
     def action_retry(self):
@@ -318,8 +318,8 @@ class AIAssistantConfig(models.TransientModel):
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
-                'title': 'Success',
-                'message': 'Gemini API key saved successfully!',
+                'title': 'Éxito',
+                'message': '¡Clave API de Gemini guardada exitosamente!',
                 'type': 'success',
                 'sticky': False,
             }

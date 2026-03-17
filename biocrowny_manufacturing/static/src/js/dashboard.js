@@ -57,13 +57,12 @@ export class BiocrownyDashboard extends Component {
                 this.state.aiResponse = result.response;
             } else {
                 this.state.aiResponse =
-                    '<p class="text-danger">Error: ' +
-                    (result.error || "Unknown error") +
-                    "</p>";
+                    'Error: ' +
+                    (result.error || "Error desconocido");
             }
         } catch (e) {
             this.state.aiResponse =
-                '<p class="text-danger">Failed to connect to AI service.</p>';
+                'No se pudo conectar al servicio de IA.';
         }
         this.state.aiLoading = false;
     }
@@ -98,14 +97,14 @@ export class BiocrownyDashboard extends Component {
     }
 
     formatCurrency(value) {
-        return new Intl.NumberFormat("en-US", {
+        return new Intl.NumberFormat("es-MX", {
             style: "currency",
-            currency: "USD",
+            currency: "MXN",
         }).format(value || 0);
     }
 
     formatNumber(value) {
-        return new Intl.NumberFormat("en-US").format(value || 0);
+        return new Intl.NumberFormat("es-MX").format(value || 0);
     }
 }
 

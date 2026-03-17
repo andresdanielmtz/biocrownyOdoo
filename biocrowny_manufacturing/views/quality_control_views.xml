@@ -7,7 +7,7 @@
         <field name="name">biocrowny.quality.control.tree</field>
         <field name="model">biocrowny.quality.control</field>
         <field name="arch" type="xml">
-            <list string="Quality Checks"
+            <list string="Inspecciones de Calidad"
                   decoration-success="state == 'passed'"
                   decoration-danger="state == 'failed'"
                   decoration-warning="state == 'recheck'">
@@ -34,18 +34,18 @@
         <field name="name">biocrowny.quality.control.form</field>
         <field name="model">biocrowny.quality.control</field>
         <field name="arch" type="xml">
-            <form string="Quality Check">
+            <form string="Inspección de Calidad">
                 <header>
-                    <button name="action_start_check" string="Start Check"
+                    <button name="action_start_check" string="Iniciar Inspección"
                             type="object" class="btn-primary"
                             invisible="state != 'pending'"/>
-                    <button name="action_pass" string="Pass"
+                    <button name="action_pass" string="Aprobado"
                             type="object" class="btn-success"
                             invisible="state != 'in_progress'"/>
-                    <button name="action_fail" string="Fail"
+                    <button name="action_fail" string="Rechazado"
                             type="object" class="btn-danger"
                             invisible="state != 'in_progress'"/>
-                    <button name="action_recheck" string="Request Re-Check"
+                    <button name="action_recheck" string="Solicitar Re-Inspección"
                             type="object" class="btn-warning"
                             invisible="state not in ('in_progress', 'failed')"/>
                     <field name="state" widget="statusbar"
@@ -56,33 +56,33 @@
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
                     <group>
-                        <group string="Batch Info">
+                        <group string="Info del Lote">
                             <field name="batch_id"/>
                             <field name="formula_id"/>
                             <field name="check_type"/>
                             <field name="inspector_id"/>
                             <field name="check_date"/>
                         </group>
-                        <group string="Score">
+                        <group string="Puntuación">
                             <field name="overall_score" widget="progressbar"/>
                             <field name="registered_at"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Test Results" name="results">
+                        <page string="Resultados de Pruebas" name="results">
                             <group>
-                                <group string="pH Testing">
+                                <group string="Pruebas de pH">
                                     <field name="ph_value"/>
                                     <field name="ph_expected"/>
                                     <field name="ph_tolerance"/>
                                     <field name="ph_pass"/>
                                 </group>
-                                <group string="Other Measurements">
+                                <group string="Otras Mediciones">
                                     <field name="viscosity_value"/>
                                     <field name="concentration_value"/>
                                 </group>
                             </group>
-                            <group string="Visual Checks">
+                            <group string="Verificaciones Visuales">
                                 <field name="appearance_ok"/>
                                 <field name="color_ok"/>
                                 <field name="fragrance_ok"/>
@@ -90,14 +90,14 @@
                                 <field name="label_ok"/>
                             </group>
                         </page>
-                        <page string="Observations" name="observations">
+                        <page string="Observaciones" name="observations">
                             <field name="observations"
                                    placeholder="Record your observations here..."/>
                             <field name="corrective_action"
                                    placeholder="Required corrective actions..." 
                                    invisible="state not in ('failed', 'recheck')"/>
                         </page>
-                        <page string="Report" name="report">
+                        <page string="Reporte" name="report">
                             <group>
                                 <field name="test_report" filename="test_report_filename"/>
                                 <field name="test_report_filename" invisible="1"/>
@@ -119,22 +119,22 @@
         <field name="name">biocrowny.quality.control.search</field>
         <field name="model">biocrowny.quality.control</field>
         <field name="arch" type="xml">
-            <search string="Search Quality Checks">
+            <search string="Buscar Inspecciones">
                 <field name="name"/>
                 <field name="batch_id"/>
                 <field name="formula_id"/>
                 <field name="inspector_id"/>
-                <filter string="Passed" name="filter_passed"
+                <filter string="Aprobado" name="filter_passed"
                         domain="[('state', '=', 'passed')]"/>
-                <filter string="Failed" name="filter_failed"
+                <filter string="Rechazado" name="filter_failed"
                         domain="[('state', '=', 'failed')]"/>
-                <filter string="Pending" name="filter_pending"
+                <filter string="Pendiente" name="filter_pending"
                         domain="[('state', '=', 'pending')]"/>
                 <separator/>
                 <group>
-                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
-                    <filter string="Check Type" name="group_type" context="{'group_by': 'check_type'}"/>
-                    <filter string="Formula" name="group_formula" context="{'group_by': 'formula_id'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Tipo de Inspección" name="group_type" context="{'group_by': 'check_type'}"/>
+                    <filter string="Fórmula" name="group_formula" context="{'group_by': 'formula_id'}"/>
                     <filter string="Inspector" name="group_inspector" context="{'group_by': 'inspector_id'}"/>
                 </group>
             </search>
@@ -154,13 +154,13 @@
 
     <!-- Action -->
     <record id="action_quality_control_list" model="ir.actions.act_window">
-        <field name="name">Quality Checks</field>
+        <field name="name">Inspecciones de Calidad</field>
         <field name="res_model">biocrowny.quality.control</field>
         <field name="view_mode">list,form,graph</field>
         <field name="search_view_id" ref="view_quality_control_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                No quality checks yet.
+                Aún no hay inspecciones de calidad.
             </p>
         </field>
     </record>

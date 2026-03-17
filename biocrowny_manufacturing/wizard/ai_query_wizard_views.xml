@@ -5,10 +5,10 @@
         <field name="name">biocrowny.ai.query.wizard.form</field>
         <field name="model">biocrowny.ai.query.wizard</field>
         <field name="arch" type="xml">
-            <form string="Ask AI Assistant">
+            <form string="Preguntar al Asistente IA">
                 <div class="alert alert-info" role="alert">
-                    <i class="fa fa-magic"/> Powered by <strong>Google Gemini Pro 2.5</strong>
-                    — Ask anything about your manufacturing operations!
+                    <i class="fa fa-magic"/> Con tecnología de <strong>Google Gemini Pro 2.5</strong>
+                    — ¡Pregunta lo que quieras sobre tus operaciones de manufactura!
                 </div>
                 <group>
                     <field name="name"/>
@@ -19,10 +19,10 @@
                        placeholder="e.g., What's the optimal pH range for our liquid detergent formulas?&#10;&#10;How can we reduce production costs for our floor cleaner?&#10;&#10;Analyze our shipment delivery times and suggest improvements."
                        nolabel="1"/>
                 <footer>
-                    <button name="action_ask_ai" string="Ask Gemini AI"
+                    <button name="action_ask_ai" string="Preguntar a Gemini IA"
                             type="object" class="btn-primary"
                             icon="fa-magic"/>
-                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>
@@ -30,7 +30,7 @@
 
     <!-- Wizard Action -->
     <record id="action_ai_query_wizard" model="ir.actions.act_window">
-        <field name="name">Ask AI Assistant</field>
+        <field name="name">Preguntar al Asistente IA</field>
         <field name="res_model">biocrowny.ai.query.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

@@ -7,7 +7,7 @@
         <field name="name">biocrowny.production.batch.tree</field>
         <field name="model">biocrowny.production.batch</field>
         <field name="arch" type="xml">
-            <list string="Production Batches"
+            <list string="Lotes de Producción"
                   decoration-success="state == 'completed'"
                   decoration-info="state == 'in_progress'"
                   decoration-danger="state == 'rejected'">
@@ -39,21 +39,21 @@
         <field name="name">biocrowny.production.batch.form</field>
         <field name="model">biocrowny.production.batch</field>
         <field name="arch" type="xml">
-            <form string="Production Batch">
+            <form string="Lote de Producción">
                 <header>
-                    <button name="action_start_production" string="Start Production"
+                    <button name="action_start_production" string="Iniciar Producción"
                             type="object" class="btn-primary"
                             invisible="state != 'planned'"/>
-                    <button name="action_send_to_qc" string="Send to QC"
+                    <button name="action_send_to_qc" string="Enviar a CC"
                             type="object" class="btn-warning"
                             invisible="state != 'in_progress'"/>
-                    <button name="action_complete" string="Complete"
+                    <button name="action_complete" string="Completar"
                             type="object" class="btn-success"
                             invisible="state != 'quality_check'"/>
-                    <button name="action_reject" string="Reject"
+                    <button name="action_reject" string="Rechazar"
                             type="object" class="btn-danger"
                             invisible="state != 'quality_check'"/>
-                    <button name="action_cancel" string="Cancel"
+                    <button name="action_cancel" string="Cancelar"
                             type="object"
                             invisible="state in ('completed', 'rejected', 'cancelled')"/>
                     <field name="state" widget="statusbar"
@@ -64,12 +64,12 @@
                         <h1><field name="name" readonly="1"/></h1>
                     </div>
                     <group>
-                        <group string="Product Info">
+                        <group string="Info del Producto">
                             <field name="formula_id"/>
                             <field name="formula_category"/>
                             <field name="supervisor_id"/>
                         </group>
-                        <group string="Quantities">
+                        <group string="Cantidades">
                             <field name="planned_quantity"/>
                             <field name="produced_quantity"/>
                             <field name="rejected_quantity"/>
@@ -78,28 +78,28 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Schedule">
+                        <group string="Programación">
                             <field name="planned_start"/>
                             <field name="planned_end"/>
                             <field name="actual_start"/>
                             <field name="actual_end"/>
                             <field name="duration_hours"/>
                         </group>
-                        <group string="Cost &amp; Quality">
+                        <group string="Costo y Calidad">
                             <field name="production_cost"/>
                             <field name="cost_per_unit"/>
                             <field name="quality_status" widget="badge"/>
                             <field name="shipped_quantity"/>
                         </group>
                     </group>
-                    <group string="Registration">
+                    <group string="Registro">
                         <field name="registered_at"/>
                     </group>
                     <notebook>
-                        <page string="Operator Notes" name="notes">
+                        <page string="Notas del Operador" name="notes">
                             <field name="operator_notes"/>
                         </page>
-                        <page string="Quality Checks" name="qc">
+                        <page string="Inspecciones de Calidad" name="qc">
                             <field name="quality_check_ids">
                                 <list>
                                     <field name="name"/>
@@ -113,7 +113,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Shipments" name="shipments">
+                        <page string="Envíos" name="shipments">
                             <field name="shipment_line_ids">
                                 <list>
                                     <field name="shipment_id"/>
@@ -139,23 +139,23 @@
         <field name="name">biocrowny.production.batch.search</field>
         <field name="model">biocrowny.production.batch</field>
         <field name="arch" type="xml">
-            <search string="Search Batches">
+            <search string="Buscar Lotes">
                 <field name="name"/>
                 <field name="formula_id"/>
                 <field name="supervisor_id"/>
-                <filter string="In Progress" name="filter_in_progress"
+                <filter string="En Progreso" name="filter_in_progress"
                         domain="[('state', '=', 'in_progress')]"/>
-                <filter string="Completed" name="filter_completed"
+                <filter string="Completado" name="filter_completed"
                         domain="[('state', '=', 'completed')]"/>
-                <filter string="Quality Check" name="filter_qc"
+                <filter string="Control de Calidad" name="filter_qc"
                         domain="[('state', '=', 'quality_check')]"/>
-                <filter string="This Month" name="filter_this_month"
+                <filter string="Este Mes" name="filter_this_month"
                         domain="[('registered_at', '>=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
                 <separator/>
                 <group>
-                    <filter string="Formula" name="group_formula" context="{'group_by': 'formula_id'}"/>
-                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
-                    <filter string="Category" name="group_category" context="{'group_by': 'formula_category'}"/>
+                    <filter string="Fórmula" name="group_formula" context="{'group_by': 'formula_id'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Categoría" name="group_category" context="{'group_by': 'formula_category'}"/>
                     <filter string="Supervisor" name="group_supervisor" context="{'group_by': 'supervisor_id'}"/>
                 </group>
             </search>
@@ -190,13 +190,13 @@
 
     <!-- Action -->
     <record id="action_production_batch_list" model="ir.actions.act_window">
-        <field name="name">Production Batches</field>
+        <field name="name">Lotes de Producción</field>
         <field name="res_model">biocrowny.production.batch</field>
         <field name="view_mode">list,form,graph,pivot</field>
         <field name="search_view_id" ref="view_production_batch_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Create your first production batch!
+                ¡Crea tu primer lote de producción!
             </p>
         </field>
     </record>

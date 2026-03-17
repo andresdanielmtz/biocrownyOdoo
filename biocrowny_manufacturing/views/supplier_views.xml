@@ -7,7 +7,7 @@
         <field name="name">biocrowny.supplier.tree</field>
         <field name="model">biocrowny.supplier</field>
         <field name="arch" type="xml">
-            <list string="Suppliers">
+            <list string="Proveedores">
                 <field name="reference"/>
                 <field name="name"/>
                 <field name="supplier_type"/>
@@ -30,11 +30,11 @@
         <field name="name">biocrowny.supplier.form</field>
         <field name="model">biocrowny.supplier</field>
         <field name="arch" type="xml">
-            <form string="Supplier">
+            <form string="Proveedor">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button type="object" name="" class="oe_stat_button" icon="fa-cubes">
-                            <field name="material_count" widget="statinfo" string="Materials"/>
+                            <field name="material_count" widget="statinfo" string="Materiales"/>
                         </button>
                     </div>
                     <field name="image" widget="image" class="oe_avatar"/>
@@ -43,7 +43,7 @@
                         <h2><field name="name" placeholder="Supplier Name"/></h2>
                     </div>
                     <group>
-                        <group string="Contact">
+                        <group string="Contacto">
                             <field name="supplier_type"/>
                             <field name="contact_person"/>
                             <field name="email" widget="email"/>
@@ -51,7 +51,7 @@
                             <field name="mobile" widget="phone"/>
                             <field name="website" widget="url"/>
                         </group>
-                        <group string="Business">
+                        <group string="Negocio">
                             <field name="tax_id"/>
                             <field name="payment_terms"/>
                             <field name="rating"/>
@@ -60,7 +60,7 @@
                             <field name="registered_at"/>
                         </group>
                     </group>
-                    <group string="Address">
+                    <group string="Dirección">
                         <field name="street"/>
                         <field name="street2"/>
                         <field name="city"/>
@@ -69,11 +69,11 @@
                         <field name="country_id"/>
                     </group>
                     <notebook>
-                        <page string="Certification" name="certification"
+                        <page string="Certificación" name="certification"
                               invisible="not certified">
                             <field name="certification_details"/>
                         </page>
-                        <page string="Supplied Materials" name="materials">
+                        <page string="Materiales Suministrados" name="materials">
                             <field name="material_ids">
                                 <list>
                                     <field name="reference"/>
@@ -85,7 +85,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Inbound Shipments" name="shipments">
+                        <page string="Envíos de Entrada" name="shipments">
                             <field name="shipment_ids">
                                 <list>
                                     <field name="name"/>
@@ -95,7 +95,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Notes" name="notes">
+                        <page string="Notas" name="notes">
                             <field name="notes"/>
                         </page>
                     </notebook>
@@ -114,16 +114,16 @@
         <field name="name">biocrowny.supplier.search</field>
         <field name="model">biocrowny.supplier</field>
         <field name="arch" type="xml">
-            <search string="Search Suppliers">
+            <search string="Buscar Proveedores">
                 <field name="name"/>
                 <field name="reference"/>
                 <field name="email"/>
-                <filter string="Certified" name="filter_certified"
+                <filter string="Certificado" name="filter_certified"
                         domain="[('certified', '=', True)]"/>
                 <group>
-                    <filter string="Type" name="group_type" context="{'group_by': 'supplier_type'}"/>
-                    <filter string="Rating" name="group_rating" context="{'group_by': 'rating'}"/>
-                    <filter string="Country" name="group_country" context="{'group_by': 'country_id'}"/>
+                    <filter string="Tipo" name="group_type" context="{'group_by': 'supplier_type'}"/>
+                    <filter string="Calificación" name="group_rating" context="{'group_by': 'rating'}"/>
+                    <filter string="País" name="group_country" context="{'group_by': 'country_id'}"/>
                 </group>
             </search>
         </field>
@@ -131,13 +131,13 @@
 
     <!-- Action -->
     <record id="action_supplier_list" model="ir.actions.act_window">
-        <field name="name">Suppliers</field>
+        <field name="name">Proveedores</field>
         <field name="res_model">biocrowny.supplier</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_supplier_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Add your first supplier!
+                ¡Agrega tu primer proveedor!
             </p>
         </field>
     </record>
